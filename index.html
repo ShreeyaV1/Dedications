@@ -169,14 +169,17 @@ code{background:#0D0B22;padding:2px 6px;border-radius:6px;font-size:14px;overflo
 // the claude.ai preview blocks all outside services, so it runs in demo mode.
 // =====================================================================
 const CONFIG = {
-  spotifyClientId: 'f22ba162649943b986306c7ef407398d',        // developer.spotify.com → Create app → Client ID. Add this page's URL as a Redirect URI.
+  spotifyClientId: 'f22ba162649943b986306c7ef407398d', // developer.spotify.com → Create app → Client ID. Add this page's URL as a Redirect URI.
   googleClientId: '',         // console.cloud.google.com → OAuth client (Web). Enable "Photos Picker API". Add this page's origin.
   appleDeveloperToken: '',    // Apple Developer Program → MusicKit developer token (JWT).
-  auddToken: ''               // audd.io API token, for recognising songs playing in public.
+  auddToken: '',              // audd.io API token, for recognising songs playing in public.
+  // Firebase (free): console.firebase.google.com → Add project → Web app → copy the config here.
+  // Then turn on Authentication → Google, and create a Firestore database (rules in the Connections page).
+  firebase: { apiKey: '', authDomain: '', projectId: '', appId: '' }
 };
 const REDIRECT = location.origin + location.pathname;
 const PREVIEW = /claude\.ai|claudeusercontent|anthropic/.test(location.hostname) || location.protocol === 'file:';
-const real = { spotify: !PREVIEW && !!CONFIG.spotifyClientId, google: !PREVIEW && !!CONFIG.googleClientId, apple: !PREVIEW && !!CONFIG.appleDeveloperToken, audd: !PREVIEW && !!CONFIG.auddToken };
+const real = { spotify: !PREVIEW && !!CONFIG.spotifyClientId, google: !PREVIEW && !!CONFIG.googleClientId, apple: !PREVIEW && !!CONFIG.appleDeveloperToken, audd: !PREVIEW && !!CONFIG.auddToken, cloud: !PREVIEW && !!CONFIG.firebase.apiKey };
 
 // ---------- demo content (used whenever a real connection is not set up) ----------
 const ORDER = { 'Grade 9': 2019, 'Grade 10': 2020, 'Grade 11': 2021, 'Grade 12': 2022, 'Last summer': 2025, 'First winter in Waterloo': 2026 };
@@ -205,7 +208,7 @@ const read = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); re
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const saved = read(KEY, null);
 const tok = read(TKEY, {});
-const state = { memories: saved?.memories || SEED.map(m => ({ ...m })), apps: saved?.apps || { spotify: false, apple: false, photos: false }, station: null, sub: 0, sheet: null, caught: null, demoSong: 'Yellow', draft: null, airs: null, night: true, cup: false, keeperIdx: 0, search: '', results: null, busy: false };
+const state = { memories: saved?.memories || SEED.map(m => ({ ...m })), apps: saved?.apps || { spotify: false, apple: false, photos: false }, station: null, sub: 0, sheet: null, caught: null, demoSong: 'Yellow', draft: null, airs: null, night: true, cup: false, keeperIdx: 0, search: '', results: null, busy: false, user: null, ded: {}, share: null, inbox: null, toEmail: '' };
 // blob: photos and voice notes only live for this visit; demo photos and text persist
 function save() { write(KEY, { memories: state.memories.map(m => ({ ...m, photos: m.photos.filter(p => p.t === 'demo' || p.t === 'remote'), voiceUrl: undefined })), apps: state.apps }); }
 const saveTok = () => write(TKEY, tok);
@@ -333,6 +336,65 @@ async function recognisePublic() {
   return { song: j.result.title, artist: j.result.artist, art: '' };
 }
 
+// =====================================================================
+// CLOUD: accounts + sending dedications (Firebase Auth + Firestore)
+// =====================================================================
+let fb = null;
+const FBV = '10.14.1';
+async function cloud() {
+  if (fb) return fb;
+  for (const m of ['app', 'auth', 'firestore']) await loadScript(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`);
+  window.firebase.initializeApp(CONFIG.firebase);
+  fb = { auth: window.firebase.auth(), db: window.firebase.firestore(), ts: () => window.firebase.firestore.FieldValue.serverTimestamp() };
+  fb.auth.onAuthStateChanged(u => { state.user = u; state.inbox = null; render(); });
+  return fb;
+}
+async function signIn() {
+  if (!real.cloud) { state.user = { displayName: 'Ananya (demo)', email: 'ananya@example.com', uid: 'demo' }; toast('Signed in (demo)'); render(); return; }
+  try { const c = await cloud(); await c.auth.signInWithPopup(new window.firebase.auth.GoogleAuthProvider()); } catch (e) { toast(e.message || 'Sign-in failed'); }
+}
+async function signOut() { if (real.cloud && fb) await fb.auth.signOut(); state.user = null; render(); }
+const firstName = () => (state.user?.displayName || 'Ananya').split(' ')[0];
+const linkFor = id => REDIRECT + '#d-' + id;
+function airsAtFor(label) { const d = new Date(); if (label === 'In 6 months') { d.setMonth(d.getMonth() + 6); return d.getTime(); } if (label === 'In 1 year') { d.setFullYear(d.getFullYear() + 1); return d.getTime(); } return null; }
+async function cloudSend(m, toEmail) {
+  const c = await cloud();
+  const doc = await c.db.collection('dedications').add({
+    fromUid: state.user.uid, fromName: firstName(), fromEmail: (state.user.email || '').toLowerCase(),
+    toName: m.person === 'Me' ? firstName() : m.person, toEmail: (m.person === 'Me' ? state.user.email : toEmail || '').toLowerCase(), toSelf: m.person === 'Me',
+    song: m.song, artist: m.artist || '', art: m.art || '', time: m.time, storyA: m.story,
+    sideB: '', sideBName: '', airs: m.airs, airsAt: airsAtFor(m.airs), status: 'sent', createdAt: c.ts()
+  });
+  return doc.id;
+}
+async function loadDed(id) {
+  if (!real.cloud) { const m = state.memories.find(x => x.cloudId === id); state.ded[id] = m ? { song: m.song, artist: m.artist, art: m.art, time: m.time, storyA: m.story, sideB: m.sideB, sideBName: m.sideB ? m.person : '', fromName: 'Ananya', toName: m.person, toSelf: m.person === 'Me', airsAt: airsAtFor(m.airs) } : { missing: true }; setTimeout(render, 0); return; }
+  try { const c = await cloud(); const snap = await c.db.collection('dedications').doc(id).get(); state.ded[id] = snap.exists ? snap.data() : { missing: true }; }
+  catch (e) { state.ded[id] = { missing: true, error: e.message }; }
+  render();
+}
+async function replyDed(id, text, name) {
+  if (!real.cloud) { const m = state.memories.find(x => x.cloudId === id); if (m) { m.sideB = text; m.status = 'revealed'; save(); } state.ded[id] = { ...state.ded[id], sideB: text, sideBName: name }; return; }
+  const c = await cloud(); await c.db.collection('dedications').doc(id).update({ sideB: text, sideBName: name, status: 'revealed', repliedAt: c.ts() });
+  state.ded[id] = { ...state.ded[id], sideB: text, sideBName: name };
+}
+async function syncReply(m) { // sender side: pull the friend's reply into the local memory
+  if (!m.cloudId || m.status === 'revealed' || !real.cloud) return;
+  try { const c = await cloud(); const snap = await c.db.collection('dedications').doc(m.cloudId).get(); const d = snap.data(); if (d && d.sideB) { m.sideB = d.sideB; m.status = 'revealed'; save(); render(); } } catch (e) {}
+}
+async function loadInbox() {
+  if (!state.user) return;
+  if (!real.cloud) { state.inbox = { got: [], sent: state.memories.filter(m => m.cloudId).map(m => ({ id: m.cloudId, song: m.song, toName: m.person, time: m.time, sideB: m.sideB })) }; setTimeout(render, 0); return; }
+  try {
+    const c = await cloud(), email = (state.user.email || '').toLowerCase();
+    const [g, s2] = await Promise.all([c.db.collection('dedications').where('toEmail', '==', email).get(), c.db.collection('dedications').where('fromUid', '==', state.user.uid).get()]);
+    const map = q => q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    state.inbox = { got: map(g).filter(d => !d.toSelf || d.fromUid === state.user.uid), sent: map(s2) };
+  } catch (e) { state.inbox = { got: [], sent: [], error: e.message }; }
+  render();
+}
+const spotifyLink = (song, artist) => 'https://open.spotify.com/search/' + encodeURIComponent(song + ' ' + (artist || ''));
+
 // ---------- background music placeholder (the real song plays in the user's music app) ----------
 let audio = null;
 function ambient(on) {
@@ -351,8 +413,8 @@ function ambient(on) {
 // =====================================================================
 function header(active) {
   const l = (h, n) => `<a href="#${h}" ${active === h ? 'aria-current="page"' : ''}>${n}</a>`;
-  const live = real.spotify || real.google || real.apple;
-  return `<header class="hdr"><a class="logo" href="#home">Dedications</a><nav aria-label="Main">${l('home', 'Café radio')}${l('new', 'New dedication')}${l('shelf', 'Memory shelf')}${l('keeper', 'Keeper mode')}${l('apps', 'Connections')}</nav><a class="badge ${live ? 'live' : ''}" href="#apps">${live ? 'Live' : 'Demo mode'}</a></header>`;
+  const live = real.spotify || real.google || real.apple || real.cloud;
+  return `<header class="hdr"><a class="logo" href="#home">Dedications</a><nav aria-label="Main">${l('home', 'Café radio')}${l('new', 'New dedication')}${l('shelf', 'Memory shelf')}${l('inbox', 'Inbox')}${l('keeper', 'Keeper mode')}${l('apps', 'Connections')}</nav>${state.user ? `<button class="badge" data-act="signout" title="Sign out" style="background:none;cursor:pointer">${esc(firstName())} · sign out</button>` : `<button class="btn sm" data-act="signin">Sign in</button>`}<a class="badge ${live ? 'live' : ''}" href="#apps">${live ? 'Live' : 'Demo mode'}</a></header>`;
 }
 
 const SPAN = 270;
@@ -407,6 +469,14 @@ function sheetHTML() {
       (m ? `<p>The dial turned to <strong>${esc(m.time)}</strong>. This is your song with <strong>${esc(whoName(m.person))}</strong>.</p><div class="row"><a class="btn ghost" href="#memory-${m.id}">Play the memory</a><a class="btn" href="#new" data-act="new-with-caught">New dedication</a></div>`
         : `<p>No memory with this song yet. Who does it remind you of?</p><a class="btn block" href="#new" data-act="new-with-caught">New dedication with this song</a>`) +
       `<button class="btn ghost block" data-act="close" style="margin-top:10px">Close</button>`; }
+  if (s === 'shared') { const sh = state.share, link = linkFor(sh.id);
+    b = `<div class="eyebrow">${sh.scheduled ? 'Scheduled' : 'On air'}</div><h2 style="font-size:28px;margin:6px 0 10px">Your dedication to ${esc(sh.to)} is ${sh.scheduled ? 'scheduled' : 'sent'}</h2>
+    ${sh.email ? `<p class="muted">It's waiting in the Dedications inbox for <strong>${esc(sh.email)}</strong>.</p>` : ''}
+    <label for="sharelink">Private link</label><input id="sharelink" type="text" readonly value="${esc(link)}">
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="copy-link">Copy link</button>${navigator.share ? `<button class="btn ghost" data-act="share-link">Share…</button>` : ''}
+    ${sh.email ? `<a class="btn ghost" href="mailto:${esc(sh.email)}?subject=${encodeURIComponent('A dedication for you ♪')}&body=${encodeURIComponent(`${firstName()} sent you a dedication on Dedications: "${sh.song}". Open it here: ${link}`)}">Email it</a>` : ''}</div>
+    <p class="muted" style="margin-top:12px">They won't see your side until they add theirs.</p>
+    <button class="btn ghost block" data-act="close" style="margin-top:10px">Done</button>`; }
   if (s === 'connect-music') b = `<div class="eyebrow">Connect your music</div><h2 style="font-size:26px;margin:6px 0 4px">So the radio knows your songs</h2>${appRows(['spotify', 'apple'])}<button class="btn block" data-act="close" style="margin-top:16px">Done</button>`;
   return `<div class="sheet" data-act="backdrop"><div class="in" role="dialog" aria-modal="true" aria-label="Dedications">${b}</div></div>`;
 }
@@ -479,6 +549,8 @@ function viewSend(id) {
   <h1 style="font-size:44px;margin:12px 0 18px">Send your dedication</h1>
   <div class="card" style="background:var(--card2)"><div class="eyebrow">On air preview</div><h2 style="font-size:26px;margin-top:8px">“This one's going out to ${esc(me ? 'you, from you' : m.person + ', from Ananya')}…”</h2><p class="muted" style="margin:8px 0 0">${esc(m.song)} · ${esc(m.artist)} · ${esc(m.time)}</p></div>
   <p style="font-weight:700;margin:20px 0 10px">When should it air?</p><div class="chips">${opts.map(o => `<button type="button" class="chip" data-airs="${esc(o)}" aria-pressed="${state.airs === o}">${esc(o)}</button>`).join('')}</div>
+  ${me ? '' : `<label for="f-email">${esc(m.person)}'s email</label><input id="f-email" type="text" inputmode="email" autocomplete="email" value="${esc(state.toEmail)}" placeholder="maya@example.com"><p class="muted" style="margin:6px 0 0">It lands in their Dedications inbox when they sign in with this email. You'll also get a private link to text them. No account needed to open it.</p>`}
+  ${state.user ? '' : `<div class="card" style="margin-top:16px"><p style="margin:0 0 10px">Sign in so their reply comes back to you.</p><button class="btn" data-act="signin">Sign in with Google</button></div>`}
   <p class="muted" style="margin-top:16px">${me ? 'Blind Sides with yourself: when it airs, you write what you remember before you see what you wrote today.' : `Blind Sides: ${esc(m.person)} can't read your memory until they add their side. Private link, no account needed.`}</p>
   <div class="row" style="margin-top:12px"><button class="btn" data-act="send" data-id="${id}">Send dedication</button><button class="btn ghost" data-act="unsent" data-id="${id}">Keep it unsent</button></div></div>`;
 }
@@ -488,7 +560,8 @@ function viewMemory(id) {
   const ps = m.photos.length ? m.photos : [demoPh(0)], f = phFill(ps[0]);
   let action = '';
   if (m.status === 'saved' || m.status === 'unsent') action = `<a class="btn block" href="#send-${id}">${m.person === 'Me' ? 'Dedicate to my future self' : 'Send this dedication to ' + esc(m.person)}</a>`;
-  if (m.status === 'sent') action = `<p class="muted">Sent. Waiting for ${esc(m.person)}'s side.</p><a class="btn ghost block" href="#receive-${id}">Preview what ${esc(m.person)} sees</a>`;
+  if (m.status === 'sent') action = `<p class="muted">Sent. Waiting for ${esc(m.person)}'s side.</p>${m.cloudId ? `<div class="row"><a class="btn ghost" href="#d-${m.cloudId}">Open their link</a><button class="btn ghost" data-act="reshare" data-id="${id}">Copy link again</button></div>` : `<a class="btn ghost block" href="#receive-${id}">Preview what ${esc(m.person)} sees</a>`}`;
+  syncReply(m);
   if (m.status === 'scheduled') action = `<p class="muted">Airs ${esc(m.airs)}.</p><a class="btn ghost block" href="#receive-${id}">Demo: play it now</a>`;
   if (m.status === 'revealed') action = `<a class="btn block" href="#reveal-${id}">Open the cassette (both sides)</a>`;
   return header('') + `<div class="glowpage"><div class="page"><div class="two" style="align-items:center">
@@ -499,7 +572,7 @@ function viewMemory(id) {
     <div><a href="#home" style="text-decoration:none">← Back to the radio</a><div class="eyebrow" style="margin-top:18px">${esc(m.time)}</div>
       <h1 style="font-size:clamp(40px,5vw,60px);margin:6px 0">${esc(m.song)}</h1><p class="muted" style="margin:0 0 18px">${esc(m.artist)} · with ${esc(whoName(m.person))}</p>
       <div class="card"><p style="font-size:19px;margin:0">${esc(m.story)}</p>${m.voiceUrl ? `<audio controls src="${safeUrl(m.voiceUrl)}" style="width:100%;margin-top:12px"></audio>` : m.voice ? `<p class="muted" style="margin:12px 0 0">▶ Voice note · 0:${String(m.voice).padStart(2, '0')}</p>` : ''}</div>
-      <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" data-act="music" aria-pressed="${!!audio}">${audio ? 'Pause background music' : 'Play background music'}</button></div>
+      <div class="row" style="margin-bottom:14px"><a class="btn sm" href="${spotifyLink(m.song, m.artist)}" target="_blank" rel="noopener">▶ Play on Spotify</a><button class="btn ghost sm" data-act="music" aria-pressed="${!!audio}">${audio ? 'Pause background music' : 'Play background music'}</button></div>
       ${action}</div></div></div></div>`;
 }
 
@@ -522,6 +595,39 @@ function viewReveal(id) {
   <div class="cassette" role="img" aria-label="Cassette labelled ${esc(a)} and ${esc(b)}"><div class="label"><div class="hand">${esc(a)} + ${esc(b)}</div><div class="reels"><span></span><span></span></div></div><div class="muted" style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:8px"><span>SIDE A</span><span>${esc(m.song.toUpperCase())}</span><span>SIDE B</span></div></div>
   <div class="sides"><div class="side"><div class="eyebrow">Side A · ${esc(a)}</div><p>${esc(m.story)}</p></div><div class="side b"><div class="eyebrow">Side B · ${esc(b)}</div><p>${esc(m.sideB)}</p></div></div>
   <p class="muted">Saved to ${me ? 'your station' : 'both of your stations'}.</p><a class="btn" href="#home">Back to the café</a></div>`;
+}
+
+function viewDed(id) {
+  const d = state.ded[id];
+  if (!d) { loadDed(id); return header('') + `<div class="glowpage"><div class="page narrow"><p class="eyebrow">Tuning in…</p></div></div>`; }
+  if (d.missing) return header('') + `<div class="page narrow"><h1 style="font-size:36px">This dedication couldn't be found</h1><p class="muted">The link may be incomplete. Ask the sender to copy it again.</p><a class="btn" href="#home">Go to Dedications</a></div>`;
+  const from = d.toSelf ? 'you, one while ago' : d.fromName, to = d.toSelf ? 'you' : d.toName;
+  if (d.airsAt && d.airsAt > Date.now() && !d.sideB) return header('') + `<div class="glowpage"><div class="page narrow"><p class="eyebrow">Scheduled</p><h1 style="font-size:40px;margin:8px 0">A dedication for ${esc(to)} is on its way</h1><p class="muted">It airs on ${new Date(d.airsAt).toLocaleDateString(undefined, { dateStyle: 'long' })}. Come back then.</p></div></div>`;
+  const art = safeUrl(d.art) ? `<img class="art" src="${safeUrl(d.art)}" alt="" style="width:64px;height:64px">` : '<span class="art" style="width:64px;height:64px">♪</span>';
+  const song = `<div class="card" style="display:flex;gap:14px;align-items:center">${art}<div style="flex:1"><strong>${esc(d.song)}</strong><div class="muted">${esc(d.artist)} · ${esc(d.time)}</div></div><a class="btn sm" href="${spotifyLink(d.song, d.artist)}" target="_blank" rel="noopener">▶ Play</a></div>`;
+  if (!d.sideB) return header('') + `<div class="glowpage"><div class="page narrow"><div class="eyebrow" style="color:var(--red)">● On air for you</div>
+    <h1 style="font-size:clamp(34px,5vw,52px);margin:10px 0 20px">This one's going out to ${esc(to)}, from ${esc(from)}.</h1>${song}
+    <div class="sealed"><div class="eyebrow" style="color:#CFC6EA">Side A · ${esc(d.toSelf ? 'Me, then' : d.fromName)} (sealed)</div><div class="bar" style="width:92%"></div><div class="bar" style="width:74%"></div><div class="bar" style="width:50%"></div>Sealed until you add your side.</div>
+    <form id="dedForm"><label for="f-name">Your name</label><input id="f-name" type="text" required value="${esc(state.user ? firstName() : (d.toSelf ? '' : d.toName))}">
+    <label for="f-side2" style="font-family:Fraunces,serif;font-size:24px;font-weight:500">What do you remember?</label><textarea id="f-side2" required></textarea>
+    <button class="btn block" style="margin-top:14px" type="submit">Add my side and flip the tape</button></form>
+    <p class="muted" style="margin-top:12px">No account needed. Your side is shared only with ${esc(d.toSelf ? 'you' : d.fromName)}.</p></div></div>`;
+  const a = d.toSelf ? 'Me, then' : d.fromName, b = d.toSelf ? 'Me, now' : (d.sideBName || d.toName);
+  return header('') + `<div class="page narrow"><p class="eyebrow" style="text-align:center">Both sides are in</p><h1 style="text-align:center;font-size:40px">${esc(d.song)} · ${esc(d.time)}</h1>
+  <div class="cassette" role="img" aria-label="Cassette labelled ${esc(a)} and ${esc(b)}"><div class="label"><div class="hand">${esc(a)} + ${esc(b)}</div><div class="reels"><span></span><span></span></div></div><div class="muted" style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:8px"><span>SIDE A</span><span>${esc(String(d.song).toUpperCase())}</span><span>SIDE B</span></div></div>
+  <div class="sides"><div class="side"><div class="eyebrow">Side A · ${esc(a)}</div><p>${esc(d.storyA)}</p></div><div class="side b"><div class="eyebrow">Side B · ${esc(b)}</div><p>${esc(d.sideB)}</p></div></div>
+  <p class="muted">${esc(d.toSelf ? 'Saved to your station.' : 'Saved for both of you.')}</p><div class="row"><a class="btn" href="#new">Make a dedication of your own</a><a class="btn ghost" href="${spotifyLink(d.song, d.artist)}" target="_blank" rel="noopener">▶ Play on Spotify</a></div></div>`;
+}
+
+function viewInbox() {
+  if (!state.user) return header('inbox') + `<div class="page narrow"><h1 style="font-size:44px">Inbox</h1><p class="muted" style="margin:8px 0 18px">Sign in to see dedications sent to your email, and replies to the ones you sent.</p><button class="btn" data-act="signin">Sign in with Google</button></div>`;
+  if (!state.inbox) { loadInbox(); return header('inbox') + `<div class="page narrow"><h1 style="font-size:44px">Inbox</h1><p class="muted">Loading…</p></div>`; }
+  const item = (d, mine) => `<a class="card" href="#d-${d.id}" style="display:block;text-decoration:none;color:inherit"><div class="eyebrow">${d.sideB ? 'Both sides in' : mine ? 'Waiting for their side' : 'New · add your side'}</div><h3 style="font-size:20px;margin-top:4px">${esc(d.song)}</h3><div class="muted">${mine ? 'To ' + esc(d.toName) : 'From ' + esc(d.fromName)} · ${esc(d.time)}</div></a>`;
+  const i = state.inbox;
+  return header('inbox') + `<div class="page narrow"><h1 style="font-size:44px">Inbox</h1>${i.error ? `<p class="muted">Couldn't load: ${esc(i.error)}</p>` : ''}
+    <h2 style="font-size:26px;margin:22px 0 12px">For you</h2>${i.got.length ? i.got.map(d => item(d, false)).join('') : '<p class="muted">No dedications yet.</p>'}
+    <h2 style="font-size:26px;margin:28px 0 12px">You sent</h2>${i.sent.length ? i.sent.map(d => item(d, true)).join('') : '<p class="muted">Nothing sent yet.</p>'}
+    <button class="btn ghost" data-act="refresh-inbox" style="margin-top:12px">Refresh</button></div>`;
 }
 
 function viewShelf() {
@@ -549,6 +655,18 @@ function viewApps() {
   ${row('apple', 'Apple Music', 'Needs <code>appleDeveloperToken</code> (MusicKit), which requires an Apple Developer account.')}
   ${row('google', 'Google Photos', 'Needs <code>googleClientId</code> from Google Cloud with the Photos Picker API enabled. The phone gallery button works without any setup.')}
   ${row('audd', 'Song recognition in public', 'Needs <code>auddToken</code> from audd.io. Without it, “Out in public” uses the demo song.')}
+  ${row('cloud', 'Accounts & sending (Firebase)', 'Needs the <code>firebase</code> config. Turn on Authentication → Google, add this site under Authorized domains, and create a Firestore database with these rules:')}
+  <pre class="card" style="font-size:13px;white-space:pre-wrap">rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /dedications/{id} {
+      allow get: if true;
+      allow list: if request.auth != null &amp;&amp; (resource.data.toEmail == request.auth.token.email || resource.data.fromUid == request.auth.uid);
+      allow create: if request.auth != null &amp;&amp; request.resource.data.fromUid == request.auth.uid;
+      allow update: if resource.data.sideB == '' &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sideB','sideBName','status','repliedAt']);
+    }
+  }
+}</pre>
   <div class="card"><h2 style="font-size:24px">Voice notes</h2><p class="muted" style="margin:8px 0 0">Real recording works on any hosted page once the browser allows the microphone. The preview falls back to a timed placeholder.</p></div>
   <button class="btn ghost" data-act="reset" style="margin-top:10px">Reset demo memories</button></div>`;
 }
@@ -560,8 +678,9 @@ function render() {
   const h = (location.hash || '#home').slice(1), cut = h.indexOf('-');
   const route = cut < 0 ? h : h.slice(0, cut), arg = cut < 0 ? '' : h.slice(cut + 1);
   if (!['memory', 'home'].includes(route)) ambient(false);
-  const v = { home: () => header('home') + viewHome() + sheetHTML(), memory: () => viewMemory(arg), new: viewNew, send: () => viewSend(arg), receive: () => viewReceive(arg), reveal: () => viewReveal(arg), shelf: viewShelf, keeper: viewKeeper, apps: viewApps }[route] || (() => header('home') + viewHome() + sheetHTML());
-  $('#app').innerHTML = v();
+  const v = { home: () => header('home') + viewHome() + sheetHTML(), memory: () => viewMemory(arg), new: viewNew, send: () => viewSend(arg), receive: () => viewReceive(arg), reveal: () => viewReveal(arg), shelf: viewShelf, keeper: viewKeeper, apps: viewApps, d: () => viewDed(arg), inbox: viewInbox }[route] || (() => header('home') + viewHome() + sheetHTML());
+  const routes = ['memory', 'send', 'receive', 'reveal', 'shelf', 'keeper', 'apps', 'd', 'inbox'];
+  $('#app').innerHTML = v() + (routes.includes(route) ? sheetHTML() : '');
   bind(route, arg);
 }
 window.addEventListener('hashchange', () => { state.sheet = null; render(); window.scrollTo(0, 0); });
@@ -585,6 +704,11 @@ function bind(route, arg) {
     });
     bindRecorder();
   }
+  if (route === 'send') { const em = $('#f-email'); if (em) em.addEventListener('input', e => { state.toEmail = e.target.value; }); }
+  if (route === 'd') { const f = $('#dedForm'); if (f) f.addEventListener('submit', async e => {
+    e.preventDefault(); const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    try { await replyDed(arg, $('#f-side2').value.trim(), $('#f-name').value.trim()); render(); window.scrollTo(0, 0); } catch (err) { btn.disabled = false; toast(err.message || 'Could not save your side'); }
+  }); }
   if (route === 'receive') $('#sideForm').addEventListener('submit', e => { e.preventDefault(); const m = find(arg); m.sideB = $('#f-side').value.trim(); m.status = 'revealed'; save(); go('#reveal-' + arg); });
 }
 
@@ -674,16 +798,31 @@ document.addEventListener('click', async e => {
     g._i = ((g._i || 0) + 1) % ps.length; const f = phFill(ps[g._i]), sc = $('#scene'); sc.setAttribute('style', f.style); sc.innerHTML = f.html;
     $('#snow').innerHTML = Array.from({ length: 30 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.2}s"></i>`).join('');
   }
-  if (a === 'send' || a === 'unsent') {
-    const m = find(el.dataset.id);
-    if (a === 'unsent') { m.status = 'unsent'; toast('Kept unsent. Only you can see it.'); }
-    else { m.airs = state.airs; m.status = state.airs === 'Now' ? 'sent' : 'scheduled'; toast(state.airs === 'Now' ? `Dedication sent to ${m.person}` : `Scheduled: airs ${state.airs}`); }
-    save(); go('#memory-' + m.id);
+  if (a === 'unsent') { const m = find(el.dataset.id); m.status = 'unsent'; save(); toast('Kept unsent. Only you can see it.'); go('#memory-' + m.id); }
+  if (a === 'send') {
+    const m = find(el.dataset.id), me = m.person === 'Me', email = (state.toEmail || '').trim();
+    if (!me && email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('That email looks off'); return; }
+    if (!state.user) { toast('Sign in first so their reply comes back to you'); signIn(); return; }
+    el.disabled = true; m.airs = state.airs;
+    try {
+      m.cloudId = real.cloud ? await cloudSend(m, email) : 'demo' + m.id;
+      m.status = state.airs === 'Now' || !me ? 'sent' : 'scheduled'; if (me && state.airs === 'Now') m.status = 'sent';
+      m.toEmail = email; save();
+      state.share = { id: m.cloudId, to: me ? 'your future self' : m.person, email: me ? '' : email, song: m.song, scheduled: !!airsAtFor(m.airs) };
+      state.toEmail = ''; go('#memory-' + m.id); setTimeout(() => { state.sheet = 'shared'; render(); }, 60);
+    } catch (err) { el.disabled = false; toast(err.message || 'Could not send'); }
   }
+  if (a === 'reshare') { const m = find(el.dataset.id); state.share = { id: m.cloudId, to: m.person, email: m.toEmail || '', song: m.song, scheduled: false }; state.sheet = 'shared'; render(); }
+  if (a === 'copy-link') { const v = linkFor(state.share.id); try { await navigator.clipboard.writeText(v); toast('Link copied'); } catch (err) { const i = $('#sharelink'); i.select(); toast('Press Cmd+C to copy'); } }
+  if (a === 'share-link') { try { await navigator.share({ title: 'A dedication for you', text: `${firstName()} sent you a dedication: ${state.share.song}`, url: linkFor(state.share.id) }); } catch (err) {} }
+  if (a === 'signin') signIn();
+  if (a === 'signout') signOut();
+  if (a === 'refresh-inbox') { state.inbox = null; render(); }
   if (a === 'keeper-next') { state.keeperIdx++; render(); }
   if (a === 'reset') { state.memories = SEED.map(m => ({ ...m })); state.station = null; save(); toast('Demo memories restored'); }
 });
 
+if (real.cloud) cloud().catch(e => toast('Accounts unavailable: ' + e.message));
 spotifyHandleRedirect().finally(render);
 }
 </script>
