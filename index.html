@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dedications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm late-night café. IDEA a café radio you physically tune back in time.
+   PICTURE the radio on the counter, café around it. COLOUR plum night, wood, amber light. TYPE Fraunces + DM Sans.
+   LAYOUT full-screen website: header bar, three-column café on desktop, stacks on phones. */
+:root{--bg:#120F2B;--card:#1E1A40;--card2:#2A2048;--line:#3A3466;--text:#F5EEDF;--muted:#B9B0D6;--amber:#F2B263;--lilac:#B9A6F2;--ink:#1A1433;--wood:#5A3424;--wood2:#7A4A30;--dark:#2E1A12;--red:#F26B5B}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;margin:0;line-height:1.1}
+a{color:var(--amber)}button,input,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+/* header */
+.hdr{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:20px;padding:12px max(4vw,16px);background:rgba(13,11,34,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.hdr .logo{font-family:'Fraunces',serif;font-size:24px;font-weight:700;color:var(--amber);text-decoration:none;margin-right:auto}
+.hdr nav{display:flex;gap:4px;flex-wrap:wrap}
+.hdr nav a{padding:9px 14px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
+.hdr nav a[aria-current="page"]{background:var(--card);color:var(--amber)}
+.badge{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted);text-decoration:none}
+.badge.live{border-color:#1DB954;color:#7FE0A0}
+.page{max-width:1180px;margin:0 auto;padding:36px max(4vw,16px) 80px}
+.narrow{max-width:760px}
+.muted{color:var(--muted);font-size:15px}
+.eyebrow{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--amber);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;border:1.5px solid var(--amber);background:var(--amber);color:var(--ink);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--amber)}.btn.block{width:100%}.btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1}
+label,.lbl{display:block;font-weight:700;margin:18px 0 6px}
+input[type=text],textarea{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--text);font-weight:700;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start}
+.sticky{position:sticky;top:96px}
+@media (max-width:900px){.two{grid-template-columns:1fr;gap:28px}.sticky{position:static}}
+/* café */
+.cafe{min-height:calc(100vh - 66px);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,500px) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:28px max(4vw,16px) 0;background:linear-gradient(#2B1D3F 0 66%,#3A2418 66%);align-items:end;transition:background .4s}
+.cafe.day{background:linear-gradient(#5B4A6E 0 66%,#4A2E1E 66%)}
+.col{display:flex;flex-direction:column;gap:24px;padding-bottom:28px}
+.center{text-align:center;padding-bottom:28px}
+.title h1{font-size:clamp(52px,7vw,92px);font-weight:700;color:var(--amber);text-shadow:0 0 40px rgba(242,178,99,.45);letter-spacing:-1px}
+.title p{color:var(--muted);margin:6px 0 16px;font-size:18px}
+.window{border:8px solid var(--dark);border-radius:18px 18px 6px 6px;aspect-ratio:4/3;background:linear-gradient(#1B2550,#3B2F6B);position:relative;overflow:hidden;cursor:pointer;color:var(--text);padding:0;width:100%}
+.cafe.day .window{background:linear-gradient(#8EC5E8,#F5D9A0)}
+.window::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 48.5%,var(--dark) 48.5% 51.5%,transparent 51.5%),linear-gradient(transparent 48.5%,var(--dark) 48.5% 51.5%,transparent 51.5%)}
+.moon{position:absolute;top:16%;right:16%;width:36px;height:36px;border-radius:50%;background:#F5EEDF;box-shadow:0 0 22px #F5EEDF}
+.cafe.day .moon{background:#FFD36B;box-shadow:0 0 30px #FFD36B}
+.stars i{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%}
+.cafe.day .stars{display:none}
+.tag{font-size:12px;font-weight:700;background:rgba(18,15,43,.8);padding:4px 10px;border-radius:999px}
+.window .tag{position:absolute;left:10px;bottom:10px;z-index:1}
+.board{background:#1F2B24;border:10px solid #6B4A2E;border-radius:8px;padding:18px;text-align:center;font-family:'Caveat',cursive;color:#F5EEDF;text-decoration:none;display:flex;flex-direction:column;gap:4px;aspect-ratio:4/3;justify-content:center}
+.board b{font-size:30px;color:var(--amber)}.board span{font-size:24px}.board small{font-size:18px;color:#B9D6C0}
+.radio{position:relative;margin:34px auto 0;max-width:460px;background:linear-gradient(180deg,var(--wood2),var(--wood));border:3px solid var(--dark);border-radius:32px;padding:22px 20px 18px;box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.12)}
+.antenna{position:absolute;top:-34px;left:70px;width:4px;height:50px;background:#C9C2B0;transform:rotate(-24deg);border-radius:2px}
+.catch{position:absolute;top:-22px;right:26px;min-height:46px;padding:8px 18px;border-radius:999px;background:var(--red);border:3px solid var(--dark);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 0 18px rgba(242,107,91,.6)}
+.catch.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 38px rgba(242,107,91,1)}}
+.display{background:#F5EEDF;color:var(--ink);border-radius:14px;padding:12px 16px;border:3px solid var(--dark);min-height:110px;display:flex;flex-direction:column;justify-content:center}
+.display .yr{font-family:'Fraunces',serif;font-size:34px;font-weight:700;color:#B0461E;line-height:1}
+.display .t{font-weight:700;font-size:17px}
+.dialwrap{display:flex;justify-content:center;margin:26px 0 8px;position:relative}
+.dial{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F5D9A0,#B07A3E 60%,#7A4A22);border:5px solid var(--dark);position:relative;touch-action:none;cursor:grab;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.25)}
+.dial:active{cursor:grabbing}
+.dial .notch{position:absolute;left:50%;top:10px;width:8px;height:36px;margin-left:-4px;border-radius:4px;background:var(--dark)}
+.dial .grip{position:absolute;inset:28px;border-radius:50%;border:2px dashed rgba(46,26,18,.35)}
+.ticks{position:absolute;width:260px;height:260px;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.ticks span{position:absolute;left:50%;top:50%;font-size:12px;font-weight:700;color:#F5D9A0}
+.hint{color:#F5D9A0;font-size:13px;font-weight:700}
+.grille{margin-top:14px;width:100%;border-radius:14px;border:3px solid var(--dark);background:repeating-linear-gradient(90deg,#3A2216 0 6px,#24140D 6px 10px);color:var(--text);padding:16px;cursor:pointer;font-weight:700}
+.grille span{background:rgba(18,15,43,.85);padding:7px 14px;border-radius:999px}
+.cup{background:none;border:0;cursor:pointer;color:var(--text);padding:0;align-self:center}
+.steam{height:34px;display:flex;justify-content:center;gap:7px;opacity:0;transition:opacity .3s}
+.cup.on .steam{opacity:1}
+.steam i{width:5px;height:28px;border-radius:4px;background:rgba(245,238,223,.6);animation:rise 2s infinite}
+.steam i:nth-child(2){animation-delay:.6s}.steam i:nth-child(3){animation-delay:1.2s}
+@keyframes rise{0%{transform:translateY(8px);opacity:0}50%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.mug{width:84px;height:62px;margin:0 auto;background:#F5EEDF;border-radius:0 0 26px 26px;position:relative}
+.mug::after{content:'';position:absolute;right:-18px;top:12px;width:20px;height:26px;border:6px solid #F5EEDF;border-left:0;border-radius:0 14px 14px 0}
+.saucer{width:120px;height:12px;margin:2px auto 0;background:#D9CDB4;border-radius:50%}
+.small-label{font-size:13px;font-weight:700;margin-top:6px;text-align:center}
+.case{background:rgba(245,238,223,.12);border:4px solid var(--dark);border-radius:14px 14px 4px 4px;padding:14px;cursor:pointer;color:var(--text);text-decoration:none;display:block;text-align:center}
+.pastries{display:flex;justify-content:space-around;align-items:flex-end;height:54px;margin-bottom:10px}
+.pastries i{display:block;border-radius:50% 50% 8px 8px}
+@media (max-width:980px){.cafe{grid-template-columns:1fr;align-items:start;background:linear-gradient(#2B1D3F 0 78%,#3A2418 78%)}.center{order:-1}.col{flex-direction:row;padding-bottom:0}.col>*{flex:1}.col:last-child{padding-bottom:28px}}
+@media (max-width:560px){.col{flex-direction:column}}
+/* sheets */
+.sheet{position:fixed;inset:0;background:rgba(10,8,25,.7);display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
+.sheet .in{background:var(--card2);border:1px solid #4A3F78;border-radius:22px;padding:24px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+.app{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 16px;margin-top:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-weight:700;text-align:left;text-decoration:none}
+.app .dot{width:32px;height:32px;border-radius:50%;flex-shrink:0}
+.app .st{margin-left:auto;font-size:13px;color:var(--muted);font-weight:500}
+.app .st.ok{color:#7FE0A0}
+.songlist{margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.songlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;text-align:left}
+.songlist button:last-child{border-bottom:0}
+.songlist button:hover{background:#262150}
+.art{width:42px;height:42px;border-radius:8px;background:#3A2559;flex-shrink:0;object-fit:cover;display:flex;align-items:center;justify-content:center}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.ph{aspect-ratio:1;border-radius:12px;border:3px solid transparent;cursor:pointer;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:flex-end;padding:6px;text-shadow:0 1px 3px #000;background-size:cover;background-position:center;overflow:hidden;position:relative}
+.ph[aria-pressed="true"]{border-color:var(--amber)}
+.ph img,.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hiddenfile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.rec{width:100%;min-height:66px;border-radius:16px;border:2px solid var(--red);background:transparent;color:var(--text);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;touch-action:none;user-select:none}
+.rec.on{background:rgba(242,107,91,.2)}
+.wave{display:flex;gap:3px;align-items:center;height:24px}.wave i{width:4px;background:var(--red);border-radius:3px;height:6px}
+.rec.on .wave i{animation:wv .6s infinite alternate}.wave i:nth-child(2n){animation-delay:.2s}.wave i:nth-child(3n){animation-delay:.4s}
+@keyframes wv{to{height:22px}}
+.picked{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.steps{display:flex;gap:6px;margin:4px 0 18px;max-width:320px}.steps span{flex:1;height:5px;border-radius:4px;background:var(--line)}.steps span.on{background:var(--amber)}
+/* snow globe */
+.glowpage{min-height:calc(100vh - 66px);background:radial-gradient(ellipse at 30% 30%,#4A2E5E 0,#120F2B 60%)}
+.globe{display:block;margin:0 auto;background:none;border:0;padding:0;cursor:pointer;width:min(420px,84vw)}
+.dome{width:100%;aspect-ratio:1;border-radius:50%;position:relative;overflow:hidden;border:7px solid rgba(255,255,255,.55);box-shadow:inset -24px -24px 48px rgba(255,255,255,.15),inset 24px 24px 70px rgba(255,255,255,.2),0 0 80px rgba(242,178,99,.35)}
+.dome .scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:26px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);background-size:cover;background-position:center}
+.dome .scene img,.dome .scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dome::after{content:'';position:absolute;top:12%;left:18%;width:28%;height:16%;border-radius:50%;background:rgba(255,255,255,.35);transform:rotate(-30deg);z-index:2}
+.snow{position:absolute;inset:0;z-index:3;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(460px)}}
+.globe.shake .dome{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.base{width:74%;margin:-16px auto 0;background:linear-gradient(var(--wood2),var(--dark));border-radius:12px 12px 26px 26px;padding:16px 10px 14px;text-align:center;position:relative}
+.plaque{display:inline-block;background:#E9C27A;color:var(--ink);border-radius:6px;padding:5px 14px;font-weight:700}
+.sealed{background:var(--card2);border:1.5px dashed #6A5C9E;border-radius:16px;padding:18px;color:#CFC6EA}
+.bar{height:10px;border-radius:6px;background:#4A3F78;margin:7px 0}
+.cassette{width:340px;max-width:100%;margin:10px auto 22px;background:var(--card2);border:2px solid #4A3F78;border-radius:16px;padding:14px;animation:flip .9s ease}
+@keyframes flip{50%{transform:rotateY(90deg)}}
+.cassette .label{background:var(--text);color:var(--ink);border-radius:8px;padding:8px 12px}
+.hand{font-family:'Caveat',cursive;font-size:26px;line-height:1}
+.reels{display:flex;justify-content:center;gap:56px;background:var(--ink);border-radius:30px;padding:8px;margin-top:6px}
+.reels span{width:38px;height:38px;border-radius:50%;border:5px solid var(--text)}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:600px){.sides{grid-template-columns:1fr}}
+.side{background:var(--card);border-radius:16px;padding:16px;border-top:3px solid var(--amber)}
+.side.b{border-top-color:var(--lilac)}.side.b .eyebrow{color:var(--lilac)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}
+.mini{text-decoration:none;color:var(--text);text-align:center}
+.mini .d{aspect-ratio:1;border-radius:50%;border:4px solid rgba(255,255,255,.5);margin-bottom:-8px;background-size:cover;background-position:center;overflow:hidden;position:relative}
+.mini .d img{width:100%;height:100%;object-fit:cover}
+.mini .b{background:var(--wood);border-radius:6px 6px 14px 14px;padding:10px 6px 8px;font-weight:700}
+.mini:hover .d{box-shadow:0 0 30px rgba(242,178,99,.5)}
+.keeper{min-height:calc(100vh - 66px);background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px 20px;text-align:center}
+.keeper .big{font-size:26px;color:#F5E3C3;max-width:640px}
+.keeper .bigknob{width:190px;height:190px;border-radius:50%;background:var(--amber);border:8px solid #3A2559;font-size:24px;font-weight:700;color:var(--ink);cursor:pointer}
+code{background:#0D0B22;padding:2px 6px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--ink);padding:12px 18px;border-radius:12px;font-weight:700;display:none;z-index:9;max-width:90vw}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+{
+// =====================================================================
+// SETUP — paste your own keys here to switch on the real connections.
+// The site must be hosted at a real web address (e.g. GitHub Pages);
+// the claude.ai preview blocks all outside services, so it runs in demo mode.
+// =====================================================================
+const CONFIG = {
+  spotifyClientId: '',        // developer.spotify.com → Create app → Client ID. Add this page's URL as a Redirect URI.
+  googleClientId: '',         // console.cloud.google.com → OAuth client (Web). Enable "Photos Picker API". Add this page's origin.
+  appleDeveloperToken: '',    // Apple Developer Program → MusicKit developer token (JWT).
+  auddToken: ''               // audd.io API token, for recognising songs playing in public.
+};
+const REDIRECT = location.origin + location.pathname;
+const PREVIEW = /claude\.ai|claudeusercontent|anthropic/.test(location.hostname) || location.protocol === 'file:';
+const real = { spotify: !PREVIEW && !!CONFIG.spotifyClientId, google: !PREVIEW && !!CONFIG.googleClientId, apple: !PREVIEW && !!CONFIG.appleDeveloperToken, audd: !PREVIEW && !!CONFIG.auddToken };
+
+// ---------- demo content (used whenever a real connection is not set up) ----------
+const ORDER = { 'Grade 9': 2019, 'Grade 10': 2020, 'Grade 11': 2021, 'Grade 12': 2022, 'Last summer': 2025, 'First winter in Waterloo': 2026 };
+const LIBRARY = [
+  { song: 'Yellow', artist: 'Coldplay' }, { song: 'Heather', artist: 'Conan Gray' }, { song: 'Kesariya', artist: 'Arijit Singh' },
+  { song: 'Love Story', artist: 'Taylor Swift' }, { song: 'Mr. Brightside', artist: 'The Killers' }, { song: 'Tum Hi Ho', artist: 'Arijit Singh' },
+  { song: 'Riptide', artist: 'Vance Joy' }, { song: 'Sweater Weather', artist: 'The Neighbourhood' }, { song: 'Viva La Vida', artist: 'Coldplay' },
+  { song: 'Night Changes', artist: 'One Direction' }, { song: 'Golden Hour', artist: 'JVKE' }, { song: 'Agar Tum Saath Ho', artist: 'Alka Yagnik, Arijit Singh' }
+];
+const PHOTOS = [
+  { label: 'Lake', a: '#2F6B8E', b: '#F2B263' }, { label: 'Car ride', a: '#6B3F5E', b: '#F26B5B' }, { label: 'Sunset', a: '#F26B5B', b: '#4B3A78' },
+  { label: 'Snacks', a: '#7A5A3A', b: '#E9C27A' }, { label: 'Selfie', a: '#4B3A78', b: '#B9A6F2' }, { label: 'Road sign', a: '#2F4F6B', b: '#9BC59D' },
+  { label: 'Snow', a: '#8EA7C9', b: '#F5EEDF' }, { label: 'Birthday', a: '#B0461E', b: '#F2B263' }, { label: 'Farewell', a: '#3A2559', b: '#F2B263' }
+];
+const demoPh = i => ({ t: 'demo', i });
+const SEED = [
+  { id: 'm4', song: 'Love Story', artist: 'Taylor Swift', person: 'Ammamma', time: 'Grade 9', sort: 2019, story: 'She asked me to play it three times at her birthday, then tried to sing along.', sideB: '', status: 'saved', airs: '', photos: [demoPh(7)], voice: 0 },
+  { id: 'm1', song: 'Yellow', artist: 'Coldplay', person: 'Maya', time: 'Grade 11', sort: 2021, story: 'Windows down on the way back from the lake, both of us screaming the chorus.', sideB: "You'd just told me you were moving to Canada. I put this on so we wouldn't cry.", status: 'revealed', airs: 'Now', photos: [demoPh(0), demoPh(1)], voice: 8 },
+  { id: 'm3', song: 'Kesariya', artist: 'Arijit Singh', person: 'Rohan', time: 'Grade 12', sort: 2022, story: 'He played it badly on guitar at farewell and everyone sang anyway.', sideB: '', status: 'sent', airs: 'Now', photos: [demoPh(8)], voice: 0 },
+  { id: 'm2', song: 'Heather', artist: 'Conan Gray', person: 'Me', time: 'First winter in Waterloo', sort: 2026, story: 'Walking back to res at 2am in the snow, homesick, playing this on repeat.', sideB: '', status: 'scheduled', airs: 'In 1 year', photos: [demoPh(6)], voice: 12 }
+];
+
+// ---------- storage ----------
+const KEY = 'dedications-v4', TKEY = 'dedications-tokens';
+const read = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch (e) { return f; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const saved = read(KEY, null);
+const tok = read(TKEY, {});
+const state = { memories: saved?.memories || SEED.map(m => ({ ...m })), apps: saved?.apps || { spotify: false, apple: false, photos: false }, station: null, sub: 0, sheet: null, caught: null, demoSong: 'Yellow', draft: null, airs: null, night: true, cup: false, keeperIdx: 0, search: '', results: null, busy: false };
+// blob: photos and voice notes only live for this visit; demo photos and text persist
+function save() { write(KEY, { memories: state.memories.map(m => ({ ...m, photos: m.photos.filter(p => p.t === 'demo' || p.t === 'remote'), voiceUrl: undefined })), apps: state.apps }); }
+const saveTok = () => write(TKEY, tok);
+
+// ---------- helpers ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+const find = id => state.memories.find(m => m.id === id);
+const whoName = p => p === 'Me' ? 'Me, then' : p;
+const go = h => { location.hash = h; };
+const musicConnected = () => state.apps.spotify || state.apps.apple;
+const musicName = () => state.apps.spotify ? 'Spotify' : state.apps.apple ? 'Apple Music' : 'Spotify';
+const safeUrl = u => /^(https:|blob:)/.test(u || '') ? u : '';
+function phFill(p) { // inner HTML + style for a photo (demo tile, picked file, or Google Photos)
+  if (!p) p = demoPh(0);
+  if (p.t === 'demo') { const d = PHOTOS[p.i] || PHOTOS[0]; return { style: `background:linear-gradient(160deg,${d.a},${d.b})`, html: esc(d.label), label: d.label }; }
+  const u = safeUrl(p.url); return { style: 'background:#3A2559', html: p.type === 'video' ? `<video src="${u}" autoplay muted loop playsinline></video>` : `<img src="${u}" alt="">`, label: p.type === 'video' ? 'Video' : 'Photo' };
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 3200); }
+function stations() { const s = {}; state.memories.forEach(m => { (s[m.time] = s[m.time] || { time: m.time, sort: m.sort, list: [] }).list.push(m); }); return Object.values(s).sort((a, b) => a.sort - b.sort); }
+function loadScript(src) { return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); }); }
+
+// =====================================================================
+// SPOTIFY (Authorization Code with PKCE — runs fully in the browser, no server)
+// =====================================================================
+const b64url = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function spotifyConnect() {
+  const v = b64url(crypto.getRandomValues(new Uint8Array(64)));
+  const c = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))));
+  sessionStorage.setItem('sp_verifier', v); sessionStorage.setItem('sp_return', location.hash || '#home');
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: CONFIG.spotifyClientId, response_type: 'code', redirect_uri: REDIRECT, code_challenge_method: 'S256', code_challenge: c, scope: 'user-read-currently-playing user-read-recently-played user-read-playback-state' });
+}
+async function spotifyToken(body) {
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: CONFIG.spotifyClientId, ...body }) });
+  const j = await r.json(); if (!j.access_token) throw new Error(j.error_description || 'Spotify login failed');
+  tok.spotify = { access: j.access_token, refresh: j.refresh_token || tok.spotify?.refresh, exp: Date.now() + j.expires_in * 1000 }; saveTok();
+}
+async function spotifyHandleRedirect() {
+  const q = new URLSearchParams(location.search); if (!q.get('code') && !q.get('error')) return;
+  const back = sessionStorage.getItem('sp_return') || '#home';
+  try { if (q.get('error')) throw new Error('Spotify access was not given'); await spotifyToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: sessionStorage.getItem('sp_verifier') }); state.apps.spotify = true; save(); toast('Spotify connected'); }
+  catch (e) { toast(e.message); }
+  history.replaceState(null, '', REDIRECT + back);
+}
+async function sp(path) {
+  if (!tok.spotify) throw new Error('Connect Spotify first');
+  if (Date.now() > tok.spotify.exp - 60000) await spotifyToken({ grant_type: 'refresh_token', refresh_token: tok.spotify.refresh });
+  const r = await fetch('https://api.spotify.com/v1' + path, { headers: { Authorization: 'Bearer ' + tok.spotify.access } });
+  if (r.status === 204) return null; if (r.status === 401) { delete tok.spotify; saveTok(); state.apps.spotify = false; save(); throw new Error('Spotify login expired. Connect again.'); }
+  return r.json();
+}
+const spTrack = t => ({ song: t.name, artist: t.artists.map(a => a.name).join(', '), art: t.album?.images?.[1]?.url || t.album?.images?.[0]?.url || '' });
+const dedupe = list => { const s = new Set(); return list.filter(x => { const k = x.song + '|' + x.artist; if (s.has(k)) return false; s.add(k); return true; }); };
+
+// =====================================================================
+// APPLE MUSIC (MusicKit JS)
+// =====================================================================
+async function appleKit() {
+  await loadScript('https://js-cdn.music.apple.com/musickit/v3/musickit.js');
+  if (!window.MusicKit.getInstance()) await window.MusicKit.configure({ developerToken: CONFIG.appleDeveloperToken, app: { name: 'Dedications', build: '1.0' } });
+  return window.MusicKit.getInstance();
+}
+async function appleConnect() { const mk = await appleKit(); await mk.authorize(); state.apps.apple = true; save(); toast('Apple Music connected'); }
+const amTrack = x => ({ song: x.attributes.name, artist: x.attributes.artistName, art: (x.attributes.artwork?.url || '').replace('{w}x{h}', '120x120') });
+
+// ---------- unified music API: real when connected for real, demo otherwise ----------
+const music = {
+  async recent() {
+    if (state.apps.spotify && real.spotify) return dedupe((await sp('/me/player/recently-played?limit=20')).items.map(i => spTrack(i.track)));
+    if (state.apps.apple && real.apple) { const mk = await appleKit(); const r = await mk.api.music('/v1/me/recent/played/tracks', { limit: 20 }); return dedupe(r.data.data.map(amTrack)); }
+    return LIBRARY;
+  },
+  async search(q) {
+    if (state.apps.spotify && real.spotify) return (await sp('/search?type=track&limit=8&q=' + encodeURIComponent(q))).tracks.items.map(spTrack);
+    if (state.apps.apple && real.apple) { const mk = await appleKit(); const r = await mk.api.music(`/v1/catalog/${mk.storefrontId}/search`, { term: q, types: 'songs', limit: 8 }); return (r.data.results.songs?.data || []).map(amTrack); }
+    return LIBRARY.filter(x => (x.song + ' ' + x.artist).toLowerCase().includes(q.toLowerCase()));
+  },
+  async nowPlaying() {
+    if (state.apps.spotify && real.spotify) { const r = await sp('/me/player/currently-playing'); if (r?.item) return spTrack(r.item); const rec = await this.recent(); return rec[0] || null; }
+    if (state.apps.apple && real.apple) { const rec = await this.recent(); return rec[0] || null; }
+    return LIBRARY.find(s => s.song === state.demoSong) || LIBRARY[0];
+  }
+};
+
+// =====================================================================
+// GOOGLE PHOTOS (Photos Picker API) + phone gallery
+// =====================================================================
+async function googleAccess() {
+  if (tok.google && Date.now() < tok.google.exp - 60000) return tok.google.access;
+  await loadScript('https://accounts.google.com/gsi/client');
+  return new Promise((res, rej) => {
+    window.google.accounts.oauth2.initTokenClient({ client_id: CONFIG.googleClientId, scope: 'https://www.googleapis.com/auth/photospicker.mediaitems.readonly',
+      callback: r => { if (!r.access_token) return rej(new Error('Google Photos access was not given')); tok.google = { access: r.access_token, exp: Date.now() + r.expires_in * 1000 }; saveTok(); res(r.access_token); } }).requestAccessToken();
+  });
+}
+async function googlePick(popup) {
+  const t = await googleAccess(), H = { Authorization: 'Bearer ' + t };
+  const s = await (await fetch('https://photospicker.googleapis.com/v1/sessions', { method: 'POST', headers: H })).json();
+  if (!s.pickerUri) throw new Error('Could not open Google Photos');
+  popup.location = s.pickerUri + '/autoclose';
+  for (let i = 0; i < 100; i++) { // poll up to ~5 minutes
+    await new Promise(r => setTimeout(r, 3000));
+    const st = await (await fetch('https://photospicker.googleapis.com/v1/sessions/' + s.id, { headers: H })).json();
+    if (st.mediaItemsSet) break; if (i === 99) throw new Error('Google Photos timed out');
+  }
+  const items = (await (await fetch(`https://photospicker.googleapis.com/v1/mediaItems?sessionId=${s.id}&pageSize=25`, { headers: H })).json()).mediaItems || [];
+  const out = [];
+  for (const it of items) { const vid = (it.mediaFile?.mimeType || '').startsWith('video'); const b = await (await fetch(it.mediaFile.baseUrl + (vid ? '=dv' : '=w1200-h1200'), { headers: H })).blob(); out.push({ t: 'blob', url: URL.createObjectURL(b), type: vid ? 'video' : 'image' }); }
+  fetch('https://photospicker.googleapis.com/v1/sessions/' + s.id, { method: 'DELETE', headers: H }).catch(() => {});
+  return out;
+}
+
+// =====================================================================
+// MICROPHONE: hold-to-record voice notes + song recognition in public
+// =====================================================================
+async function micStream() { if (!navigator.mediaDevices?.getUserMedia) throw new Error('no mic'); return navigator.mediaDevices.getUserMedia({ audio: true }); }
+async function recognisePublic() {
+  if (!real.audd) { await new Promise(r => setTimeout(r, 2200)); return LIBRARY.find(s => s.song === state.demoSong) || LIBRARY[0]; }
+  const stream = await micStream(), rec = new MediaRecorder(stream), chunks = [];
+  rec.ondataavailable = e => chunks.push(e.data); rec.start();
+  await new Promise(r => setTimeout(r, 6000)); rec.stop(); await new Promise(r => rec.onstop = r); stream.getTracks().forEach(t => t.stop());
+  const fd = new FormData(); fd.append('api_token', CONFIG.auddToken); fd.append('file', new Blob(chunks, { type: rec.mimeType }), 'clip.webm');
+  const j = await (await fetch('https://api.audd.io/', { method: 'POST', body: fd })).json();
+  if (!j.result) throw new Error("Couldn't recognise that one. Try closer to the speaker.");
+  return { song: j.result.title, artist: j.result.artist, art: '' };
+}
+
+// ---------- background music placeholder (the real song plays in the user's music app) ----------
+let audio = null;
+function ambient(on) {
+  if (!on) { if (audio) { clearInterval(audio.timer); audio.ctx.close(); audio = null; } return; }
+  if (audio) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), out = ctx.createGain(); out.gain.value = 0.05; out.connect(ctx.destination);
+    const chords = [[261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]]; let i = 0;
+    const play = () => { const t = ctx.currentTime; chords[i++ % 4].forEach(f => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .4); g.gain.linearRampToValueAtTime(0, t + 2.2); o.connect(g); g.connect(out); o.start(t); o.stop(t + 2.3); }); };
+    play(); audio = { ctx, timer: setInterval(play, 2200) };
+  } catch (e) { audio = null; }
+}
+
+// =====================================================================
+// VIEWS
+// =====================================================================
+function header(active) {
+  const l = (h, n) => `<a href="#${h}" ${active === h ? 'aria-current="page"' : ''}>${n}</a>`;
+  const live = real.spotify || real.google || real.apple;
+  return `<header class="hdr"><a class="logo" href="#home">Dedications</a><nav aria-label="Main">${l('home', 'Café radio')}${l('new', 'New dedication')}${l('shelf', 'Memory shelf')}${l('keeper', 'Keeper mode')}${l('apps', 'Connections')}</nav><a class="badge ${live ? 'live' : ''}" href="#apps">${live ? 'Live' : 'Demo mode'}</a></header>`;
+}
+
+const SPAN = 270;
+const angleFor = (i, n) => n > 1 ? -SPAN / 2 + i * (SPAN / (n - 1)) : 0;
+function displayHTML(i) {
+  const cur = stations()[i]; if (!cur) return `<div class="t">No stations yet</div><div>Make your first dedication</div>`;
+  const m = cur.list[state.sub % cur.list.length];
+  return `<div class="yr">${cur.sort}</div><div class="t">${esc(cur.time)}</div><div>♪ ${esc(m.song)} · with ${esc(whoName(m.person))}</div>` +
+    (cur.list.length > 1 ? `<div><button class="btn ghost sm" data-act="next-on-station" style="margin-top:6px;min-height:36px;color:#B0461E;border-color:#B0461E">${(state.sub % cur.list.length) + 1} of ${cur.list.length} · next</button></div>` : '');
+}
+function viewHome() {
+  const st = stations(); if (state.station === null || state.station >= st.length) state.station = Math.max(0, st.length - 1);
+  const n = st.length;
+  const ticks = st.map((s, i) => { const a = (angleFor(i, n) - 90) * Math.PI / 180, r = 118; return `<span style="transform:translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r}px))">${s.sort}</span>`; }).join('');
+  const stars = [[12, 20], [30, 60], [62, 18], [80, 70], [45, 35], [20, 80], [70, 45]].map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join('');
+  return `<div class="cafe ${state.night ? '' : 'day'}">
+    <div class="col">
+      <button class="window" data-act="window" aria-label="Café window: switch to ${state.night ? 'day' : 'night'}"><div class="stars" aria-hidden="true">${stars}</div><div class="moon"></div><span class="tag">${state.night ? 'Late night' : 'Afternoon'} · tap to change</span></button>
+      <button class="cup ${state.cup ? 'on' : ''}" data-act="cup" aria-pressed="${state.cup}" aria-label="Teacup: ${state.cup ? 'stop' : 'play'} café music"><div class="steam" aria-hidden="true"><i></i><i></i><i></i></div><div class="mug"></div><div class="saucer"></div><div class="small-label">${state.cup ? 'Café music on' : 'Tap the tea for café music'}</div></button>
+    </div>
+    <div class="center">
+      <div class="title"><h1>Dedications</h1><p>Every song holds a person and a moment.</p><a class="btn" href="#new">+ New dedication</a></div>
+      <section class="radio" aria-label="Memory radio">
+        <div class="antenna" aria-hidden="true"></div>
+        <button class="catch ${state.sheet === 'listening' ? 'on' : ''}" data-act="catch">● Catch a song</button>
+        <div class="display" id="display" aria-live="polite">${displayHTML(state.station)}</div>
+        <div class="dialwrap"><div class="ticks" aria-hidden="true">${ticks}</div>
+          <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Tune back in time" aria-valuemin="0" aria-valuemax="${Math.max(0, n - 1)}" aria-valuenow="${state.station}" aria-valuetext="${esc(st[state.station]?.time || '')}" style="transform:rotate(${angleFor(state.station, n)}deg)"><div class="grip"></div><div class="notch"></div></div>
+        </div>
+        <div class="hint">Turn the dial to go back in time</div>
+        <button class="grille" data-act="play-station"><span>▸ Play this memory</span></button>
+      </section>
+    </div>
+    <div class="col">
+      <a class="board" href="#new"><b>Today's special</b><span>a new dedication</span><small>song · person · time</small></a>
+      <a class="case" href="#shelf"><div class="pastries" aria-hidden="true"><i style="width:44px;height:28px;background:#E9A85C"></i><i style="width:32px;height:40px;background:#C46A4A"></i><i style="width:46px;height:22px;background:#F2D29B"></i><i style="width:30px;height:32px;background:#B9A6F2"></i></div><span class="tag">Memory shelf →</span></a>
+    </div>
+  </div>`;
+}
+
+function sheetHTML() {
+  const s = state.sheet; if (!s) return '';
+  let b = '';
+  if (s === 'catch') b = `<div class="eyebrow">Catch a song</div><h2 style="font-size:28px;margin:6px 0">Where is it playing?</h2>
+    <button class="app" data-act="catch-music"><span class="dot" style="background:#1DB954"></span>On my ${musicName()}<span class="st ${musicConnected() ? 'ok' : ''}">${musicConnected() ? 'Connected' : 'Connect first'}</span></button>
+    <button class="app" data-act="catch-public"><span class="dot" style="background:var(--red)"></span>Out in public<span class="st">Listens a few seconds</span></button>
+    ${(!real.spotify && !real.apple) || !real.audd ? `<p class="muted" style="margin:16px 0 6px">Demo mode: pick what's "playing"</p><div class="chips">${LIBRARY.slice(0, 5).map(x => `<button class="chip" data-demo="${esc(x.song)}" aria-pressed="${state.demoSong === x.song}">${esc(x.song)}</button>`).join('')}</div>` : ''}
+    <button class="btn ghost block" data-act="close" style="margin-top:16px">Cancel</button>`;
+  if (s === 'listening') b = `<div class="eyebrow">Listening…</div><h2 style="font-size:28px;margin:6px 0">Hold your phone toward the music</h2><p class="muted">The mic turns off after a few seconds. No audio is kept.</p>`;
+  if (s === 'caught') { const c = state.caught, m = state.memories.find(x => x.song.toLowerCase() === c.song.toLowerCase());
+    b = `<div class="eyebrow">${c.via === 'music' ? 'Now playing on ' + musicName() : 'Caught in public'}</div><div style="display:flex;gap:14px;align-items:center;margin:10px 0">${safeUrl(c.art) ? `<img class="art" src="${safeUrl(c.art)}" alt="" style="width:64px;height:64px">` : ''}<div><h2 style="font-size:30px">${esc(c.song)}</h2><div class="muted">${esc(c.artist)}</div></div></div>` +
+      (m ? `<p>The dial turned to <strong>${esc(m.time)}</strong>. This is your song with <strong>${esc(whoName(m.person))}</strong>.</p><div class="row"><a class="btn ghost" href="#memory-${m.id}">Play the memory</a><a class="btn" href="#new" data-act="new-with-caught">New dedication</a></div>`
+        : `<p>No memory with this song yet. Who does it remind you of?</p><a class="btn block" href="#new" data-act="new-with-caught">New dedication with this song</a>`) +
+      `<button class="btn ghost block" data-act="close" style="margin-top:10px">Close</button>`; }
+  if (s === 'connect-music') b = `<div class="eyebrow">Connect your music</div><h2 style="font-size:26px;margin:6px 0 4px">So the radio knows your songs</h2>${appRows(['spotify', 'apple'])}<button class="btn block" data-act="close" style="margin-top:16px">Done</button>`;
+  return `<div class="sheet" data-act="backdrop"><div class="in" role="dialog" aria-modal="true" aria-label="Dedications">${b}</div></div>`;
+}
+
+function appRows(which) {
+  const info = {
+    spotify: { name: 'Spotify', color: '#1DB954', on: state.apps.spotify },
+    apple: { name: 'Apple Music', color: '#FA2D48', on: state.apps.apple },
+    photos: { name: 'Google Photos', color: '#4285F4', on: state.apps.photos }
+  };
+  return which.map(k => { const a = info[k]; return `<button class="app" data-act="${a.on ? 'disconnect' : 'connect'}" data-app="${k}"><span class="dot" style="background:${a.color}"></span>${a.name}<span class="st ${a.on ? 'ok' : ''}">${a.on ? 'Connected ✓ · tap to disconnect' : 'Connect'}${!real[k === 'photos' ? 'google' : k] ? ' (demo)' : ''}</span></button>`; }).join('');
+}
+
+function viewNew() {
+  const d = state.draft || (state.draft = { song: '', artist: '', art: '', person: '', time: '', story: '', photos: [], voice: 0, voiceUrl: '' });
+  let songPart;
+  if (!musicConnected()) songPart = `<div class="card"><p style="margin:0 0 12px">Connect your music app to pick the song.</p>${appRows(['spotify', 'apple'])}</div>`;
+  else if (d.song) songPart = `<div class="picked">${safeUrl(d.art) ? `<img class="art" src="${safeUrl(d.art)}" alt="">` : '<span class="art">♪</span>'}<div><strong>${esc(d.song)}</strong><div class="muted">${esc(d.artist)}</div></div><button type="button" class="btn ghost sm" data-act="change-song" style="margin-left:auto">Change</button></div>`;
+  else {
+    if (!state.results && !state.busy) loadSongs('');
+    const list = state.results || [];
+    songPart = `<input id="f-search" type="text" placeholder="Search your ${musicName()}" value="${esc(state.search)}" aria-label="Search songs" autocomplete="off">
+      <p class="muted" style="margin:10px 0 0">${state.busy ? 'Loading…' : state.search ? 'Results' : 'Recently played on ' + musicName()}</p>
+      <div class="songlist">${list.slice(0, 8).map((x, i) => `<button type="button" data-pick="${i}">${safeUrl(x.art) ? `<img class="art" src="${safeUrl(x.art)}" alt="">` : '<span class="art">♪</span>'}<span><strong>${esc(x.song)}</strong><br><span class="muted">${esc(x.artist)}</span></span></button>`).join('') || '<p class="muted" style="padding:12px;margin:0">No songs found.</p>'}</div>`;
+  }
+  const picked = d.photos.map((p, i) => { const f = phFill(p); return `<button type="button" class="ph" style="${f.style}" data-unpick="${i}" aria-pressed="true" aria-label="Remove ${esc(f.label)}">${f.html}</button>`; }).join('');
+  const suggestions = state.apps.photos && !real.google ? PHOTOS.map((p, i) => { const f = phFill(demoPh(i)), on = d.photos.some(x => x.t === 'demo' && x.i === i); return `<button type="button" class="ph" style="${f.style}" data-photo="${i}" aria-pressed="${on}" aria-label="${esc(p.label)} photo">${f.html}</button>`; }).join('') : '';
+  const photoPart = `
+    <div class="row">
+      ${state.apps.photos ? (real.google ? `<button type="button" class="app" data-act="google-pick" style="flex:1"><span class="dot" style="background:#4285F4"></span>Pick from Google Photos<span class="st">Opens your library</span></button>` : '') : `<button type="button" class="app" data-act="connect" data-app="photos" style="flex:1"><span class="dot" style="background:#4285F4"></span>Connect Google Photos<span class="st">Suggests photos${real.google ? '' : ' (demo)'}</span></button>`}
+      <label class="app" for="f-gallery" style="flex:1;margin:10px 0 0"><span class="dot" style="background:var(--amber)"></span>Open phone gallery<span class="st">Photos & videos</span></label>
+      <input id="f-gallery" class="hiddenfile" type="file" accept="image/*,video/*" multiple>
+    </div>
+    ${suggestions ? `<p class="muted" style="margin:14px 0 8px">Suggested from ${esc(d.time || 'around that time')}${d.person && d.person !== 'Me' ? ' · with ' + esc(d.person) : ''}</p><div class="gallery">${suggestions}</div>` : ''}
+    ${picked ? `<p class="muted" style="margin:14px 0 8px">Added (tap to remove)</p><div class="gallery">${picked}</div>` : ''}`;
+  const prev = phFill(d.photos[0]);
+  return header('new') + `<div class="page"><div class="steps"><span class="on"></span><span></span></div><div class="two">
+  <form id="memForm"><h1 style="font-size:44px">New dedication</h1><p class="muted">A song, a person and a time.</p>
+    <span class="lbl">Song</span>${songPart}
+    <label for="f-person">Who is it for?</label><input id="f-person" type="text" required value="${esc(d.person)}" placeholder="A name, or Me for your future self" list="people">
+    <datalist id="people"><option value="Me">${[...new Set(state.memories.map(m => m.person))].filter(p => p !== 'Me').map(p => `<option value="${esc(p)}">`).join('')}</datalist>
+    <label for="f-time">When was it? Rough is fine.</label><input id="f-time" type="text" required value="${esc(d.time)}" placeholder="e.g. Grade 11, that road trip">
+    <div class="chips" style="margin-top:10px">${Object.keys(ORDER).map(t => `<button type="button" class="chip" aria-pressed="${d.time === t}" data-time="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <label for="f-story">The memory</label><textarea id="f-story" required placeholder="Windows down, both of us screaming the chorus…">${esc(d.story)}</textarea>
+    <span class="lbl">Voice note</span>
+    <button type="button" class="rec" id="rec" aria-label="Hold to record a voice note"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="recText">${d.voice ? `Voice note · 0:${String(d.voice).padStart(2, '0')} ✓ (hold to redo)` : 'Hold to record'}</span></button>
+    ${d.voiceUrl ? `<audio controls src="${safeUrl(d.voiceUrl)}" style="width:100%;margin-top:8px"></audio>` : ''}
+    <span class="lbl">Photos & videos</span>${photoPart}
+    <button class="btn block" style="margin-top:26px" type="submit">Next: send it →</button>
+  </form>
+  <aside class="sticky" aria-label="Preview"><p class="eyebrow" style="text-align:center;margin-bottom:12px">Live preview</p>
+    <div class="globe" style="width:min(340px,80vw);cursor:default"><div class="dome"><div class="scene" style="${prev.style}">${d.photos.length ? prev.html : esc(d.song || 'Your song')}</div></div><div class="base"><span class="plaque">${d.person ? 'with ' + esc(whoName(d.person)) : 'with …'} · ${esc(d.time || 'when?')}</span></div></div>
+    <p style="text-align:center;font-family:Fraunces,serif;font-size:20px;margin-top:18px">“This one's going out to ${esc(d.person ? (d.person === 'Me' ? 'you, from you' : d.person) : '…')}”</p>
+  </aside></div></div>${sheetHTML()}`;
+}
+
+let searchTimer = null;
+async function loadSongs(q) {
+  state.busy = true;
+  try { state.results = q ? await music.search(q) : await music.recent(); } catch (e) { toast(e.message); state.results = []; }
+  state.busy = false; if ((location.hash || '').startsWith('#new')) rerenderKeepFocus();
+}
+function rerenderKeepFocus() { const f = document.activeElement, id = f?.id, pos = f?.selectionStart; render(); if (id) { const el = document.getElementById(id); if (el) { el.focus(); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } } }
+
+function viewSend(id) {
+  const m = find(id); if (!m) return go('#home'), '';
+  const me = m.person === 'Me', opts = me ? ['In 6 months', 'In 1 year', 'My birthday'] : ['Now', 'Their birthday', 'Sunday 9am their time', 'Anniversary of this memory'];
+  if (!opts.includes(state.airs)) state.airs = opts[0];
+  return header('new') + `<div class="page narrow"><div class="steps"><span class="on"></span><span class="on"></span></div><a href="#memory-${id}" style="text-decoration:none">← Back to the memory</a>
+  <h1 style="font-size:44px;margin:12px 0 18px">Send your dedication</h1>
+  <div class="card" style="background:var(--card2)"><div class="eyebrow">On air preview</div><h2 style="font-size:26px;margin-top:8px">“This one's going out to ${esc(me ? 'you, from you' : m.person + ', from Ananya')}…”</h2><p class="muted" style="margin:8px 0 0">${esc(m.song)} · ${esc(m.artist)} · ${esc(m.time)}</p></div>
+  <p style="font-weight:700;margin:20px 0 10px">When should it air?</p><div class="chips">${opts.map(o => `<button type="button" class="chip" data-airs="${esc(o)}" aria-pressed="${state.airs === o}">${esc(o)}</button>`).join('')}</div>
+  <p class="muted" style="margin-top:16px">${me ? 'Blind Sides with yourself: when it airs, you write what you remember before you see what you wrote today.' : `Blind Sides: ${esc(m.person)} can't read your memory until they add their side. Private link, no account needed.`}</p>
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="send" data-id="${id}">Send dedication</button><button class="btn ghost" data-act="unsent" data-id="${id}">Keep it unsent</button></div></div>`;
+}
+
+function viewMemory(id) {
+  const m = find(id); if (!m) return header('') + `<div class="page">Memory not found. <a href="#home">Back to the café</a></div>`;
+  const ps = m.photos.length ? m.photos : [demoPh(0)], f = phFill(ps[0]);
+  let action = '';
+  if (m.status === 'saved' || m.status === 'unsent') action = `<a class="btn block" href="#send-${id}">${m.person === 'Me' ? 'Dedicate to my future self' : 'Send this dedication to ' + esc(m.person)}</a>`;
+  if (m.status === 'sent') action = `<p class="muted">Sent. Waiting for ${esc(m.person)}'s side.</p><a class="btn ghost block" href="#receive-${id}">Preview what ${esc(m.person)} sees</a>`;
+  if (m.status === 'scheduled') action = `<p class="muted">Airs ${esc(m.airs)}.</p><a class="btn ghost block" href="#receive-${id}">Demo: play it now</a>`;
+  if (m.status === 'revealed') action = `<a class="btn block" href="#reveal-${id}">Open the cassette (both sides)</a>`;
+  return header('') + `<div class="glowpage"><div class="page"><div class="two" style="align-items:center">
+    <div><button class="globe" id="globe" data-act="shake" aria-label="Snow globe memory. Tap to shake${ps.length > 1 ? ' and see the next photo' : ''}">
+      <div class="dome"><div class="scene" id="scene" style="${f.style}">${f.html}</div><div class="snow" id="snow"></div></div>
+      <div class="base"><span class="plaque">with ${esc(whoName(m.person))} · ${esc(m.time)}</span></div></button>
+      <p class="muted" style="text-align:center;margin-top:12px">Tap the globe to shake it${ps.length > 1 ? ' · ' + ps.length + ' photos' : ''}</p></div>
+    <div><a href="#home" style="text-decoration:none">← Back to the radio</a><div class="eyebrow" style="margin-top:18px">${esc(m.time)}</div>
+      <h1 style="font-size:clamp(40px,5vw,60px);margin:6px 0">${esc(m.song)}</h1><p class="muted" style="margin:0 0 18px">${esc(m.artist)} · with ${esc(whoName(m.person))}</p>
+      <div class="card"><p style="font-size:19px;margin:0">${esc(m.story)}</p>${m.voiceUrl ? `<audio controls src="${safeUrl(m.voiceUrl)}" style="width:100%;margin-top:12px"></audio>` : m.voice ? `<p class="muted" style="margin:12px 0 0">▶ Voice note · 0:${String(m.voice).padStart(2, '0')}</p>` : ''}</div>
+      <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" data-act="music" aria-pressed="${!!audio}">${audio ? 'Pause background music' : 'Play background music'}</button></div>
+      ${action}</div></div></div></div>`;
+}
+
+function viewReceive(id) {
+  const m = find(id); if (!m) return go('#home'), '';
+  const me = m.person === 'Me';
+  return `<div class="glowpage" style="min-height:100vh"><div class="page narrow"><div class="eyebrow" style="color:var(--red)">● On air for you</div>
+  <h1 style="font-size:clamp(34px,5vw,52px);margin:10px 0 20px">This one's going out to ${esc(me ? 'you, from you' : m.person + ', from Ananya')}.</h1>
+  <div class="card"><strong>${esc(m.song)} · ${esc(m.artist)}</strong><div class="muted">${esc(m.time)}</div></div>
+  <div class="sealed"><div class="eyebrow" style="color:#CFC6EA">Side A · ${me ? 'Me, then' : 'Ananya'} (sealed)</div><div class="bar" style="width:92%"></div><div class="bar" style="width:74%"></div><div class="bar" style="width:50%"></div>Sealed until you add your side.</div>
+  <form id="sideForm"><label for="f-side" style="font-family:Fraunces,serif;font-size:24px;font-weight:500">What do you remember?</label><textarea id="f-side" required></textarea>
+  <button class="btn block" style="margin-top:14px" type="submit">Add my side and flip the tape</button></form>
+  <p class="muted" style="margin-top:14px"><a href="#memory-${id}">← Exit preview</a></p></div></div>`;
+}
+
+function viewReveal(id) {
+  const m = find(id); if (!m) return go('#home'), '';
+  const me = m.person === 'Me', a = me ? 'Me, then' : 'Ananya', b = me ? 'Me, now' : m.person;
+  return header('') + `<div class="page narrow"><a href="#memory-${id}" style="text-decoration:none">← Memory</a><p class="eyebrow" style="text-align:center;margin-top:10px">Both sides are in</p><h1 style="text-align:center;font-size:40px">${esc(m.song)} · ${esc(m.time)}</h1>
+  <div class="cassette" role="img" aria-label="Cassette labelled ${esc(a)} and ${esc(b)}"><div class="label"><div class="hand">${esc(a)} + ${esc(b)}</div><div class="reels"><span></span><span></span></div></div><div class="muted" style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:8px"><span>SIDE A</span><span>${esc(m.song.toUpperCase())}</span><span>SIDE B</span></div></div>
+  <div class="sides"><div class="side"><div class="eyebrow">Side A · ${esc(a)}</div><p>${esc(m.story)}</p></div><div class="side b"><div class="eyebrow">Side B · ${esc(b)}</div><p>${esc(m.sideB)}</p></div></div>
+  <p class="muted">Saved to ${me ? 'your station' : 'both of your stations'}.</p><a class="btn" href="#home">Back to the café</a></div>`;
+}
+
+function viewShelf() {
+  const g = {}; state.memories.forEach(m => (g[m.person] = g[m.person] || []).push(m));
+  return header('shelf') + `<div class="page"><h1 style="font-size:44px">Memory shelf</h1><p class="muted" style="margin:6px 0 24px">Every snow globe you've made, by person.</p>` +
+    Object.keys(g).map(n => `<h2 style="font-size:26px;margin:26px 0 14px">${esc(whoName(n))}</h2><div class="shelf">${g[n].map(m => { const f = phFill(m.photos[0]); return `<a class="mini" href="#memory-${m.id}"><div class="d" style="${f.style}">${m.photos[0] && m.photos[0].t !== 'demo' ? f.html : ''}</div><div class="b">${esc(m.song)}<br><span class="muted">${esc(m.time)}</span></div></a>`; }).join('')}</div>`).join('') + `</div>`;
+}
+
+function viewKeeper() {
+  const m = state.memories[state.keeperIdx % state.memories.length], f = phFill(m.photos[0]);
+  return header('keeper') + `<div class="keeper">
+  <div class="dome" style="width:min(280px,70vw)"><div class="scene" style="${f.style}">${f.html}</div></div>
+  <h1 style="font-size:40px">${esc(m.person === 'Me' ? 'Ananya' : m.person)}</h1><p class="big">“${esc(m.story)}”</p>
+  <button class="bigknob" data-act="keeper-next">Next song</button><p class="muted">${esc(m.song)} · ${esc(m.artist)}</p>
+  <p class="muted" style="max-width:480px">One button. No reading required. Captions on. Answers are saved as their side, never compared.</p></div>`;
+}
+
+function viewApps() {
+  const row = (k, name, need) => `<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="font-size:24px">${name}</h2><span class="badge ${real[k] ? 'live' : ''}">${real[k] ? 'Real connection ready' : 'Demo mode'}</span></div><p class="muted" style="margin:8px 0 0">${need}</p></div>`;
+  return header('apps') + `<div class="page narrow"><h1 style="font-size:44px">Connections</h1><p class="muted" style="margin:6px 0 18px">Connect the apps that hold your songs and photos. Dedications only reads; it never posts.</p>
+  ${appRows(['spotify', 'apple', 'photos'])}
+  <h2 style="font-size:28px;margin:34px 0 12px">Setup status</h2>
+  ${PREVIEW ? `<div class="card" style="border-color:var(--amber)"><strong>You're viewing the preview.</strong><p class="muted" style="margin:6px 0 0">The claude.ai preview blocks outside services, so everything runs in demo mode here. Host this page (e.g. GitHub Pages) and add keys in the CONFIG block at the top of the script to go live.</p></div>` : ''}
+  ${row('spotify', 'Spotify', 'Needs <code>spotifyClientId</code> from developer.spotify.com, with this page\'s address added as a Redirect URI. Gives recently played, search and now playing.')}
+  ${row('apple', 'Apple Music', 'Needs <code>appleDeveloperToken</code> (MusicKit), which requires an Apple Developer account.')}
+  ${row('google', 'Google Photos', 'Needs <code>googleClientId</code> from Google Cloud with the Photos Picker API enabled. The phone gallery button works without any setup.')}
+  ${row('audd', 'Song recognition in public', 'Needs <code>auddToken</code> from audd.io. Without it, “Out in public” uses the demo song.')}
+  <div class="card"><h2 style="font-size:24px">Voice notes</h2><p class="muted" style="margin:8px 0 0">Real recording works on any hosted page once the browser allows the microphone. The preview falls back to a timed placeholder.</p></div>
+  <button class="btn ghost" data-act="reset" style="margin-top:10px">Reset demo memories</button></div>`;
+}
+
+// =====================================================================
+// ROUTER
+// =====================================================================
+function render() {
+  const h = (location.hash || '#home').slice(1), cut = h.indexOf('-');
+  const route = cut < 0 ? h : h.slice(0, cut), arg = cut < 0 ? '' : h.slice(cut + 1);
+  if (!['memory', 'home'].includes(route)) ambient(false);
+  const v = { home: () => header('home') + viewHome() + sheetHTML(), memory: () => viewMemory(arg), new: viewNew, send: () => viewSend(arg), receive: () => viewReceive(arg), reveal: () => viewReveal(arg), shelf: viewShelf, keeper: viewKeeper, apps: viewApps }[route] || (() => header('home') + viewHome() + sheetHTML());
+  $('#app').innerHTML = v();
+  bind(route, arg);
+}
+window.addEventListener('hashchange', () => { state.sheet = null; render(); window.scrollTo(0, 0); });
+
+function bind(route, arg) {
+  if (route === 'home' || !route) bindDial();
+  if (route === 'new') {
+    const d = state.draft, sync = () => { const p = $('#f-person'), t = $('#f-time'), s = $('#f-story'); if (p) d.person = p.value; if (t) d.time = t.value; if (s) d.story = s.value; };
+    const form = $('#memForm');
+    form.addEventListener('input', e => {
+      sync();
+      if (e.target.id === 'f-search') { state.search = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(() => loadSongs(state.search.trim()), 300); }
+      else if (['f-person', 'f-time'].includes(e.target.id)) { clearTimeout(searchTimer); searchTimer = setTimeout(rerenderKeepFocus, 500); }
+    });
+    $('#f-gallery').addEventListener('change', e => { d.photos = d.photos.concat([...e.target.files].map(f => ({ t: 'blob', url: URL.createObjectURL(f), type: f.type.startsWith('video') ? 'video' : 'image' }))); render(); });
+    form.addEventListener('submit', e => {
+      e.preventDefault(); sync();
+      if (!d.song) { toast(musicConnected() ? 'Pick a song first' : 'Connect a music app to pick the song'); return; }
+      const time = d.time.trim(), m = { id: 'm' + Date.now(), song: d.song, artist: d.artist, art: d.art, person: d.person.trim(), time, sort: ORDER[time] || 2027, story: d.story.trim(), sideB: '', status: 'saved', airs: '', photos: d.photos.slice(), voice: d.voice, voiceUrl: d.voiceUrl };
+      state.memories.push(m); state.draft = null; state.search = ''; state.results = null; state.airs = null; save(); go('#send-' + m.id);
+    });
+    bindRecorder();
+  }
+  if (route === 'receive') $('#sideForm').addEventListener('submit', e => { e.preventDefault(); const m = find(arg); m.sideB = $('#f-side').value.trim(); m.status = 'revealed'; save(); go('#reveal-' + arg); });
+}
+
+// physical dial: drag to rotate, snaps to the nearest year; arrow keys for keyboard users
+function bindDial() {
+  const dial = $('#dial'); if (!dial) return;
+  const n = stations().length; let drag = false, idx = state.station;
+  const setIdx = (i, snap) => {
+    i = Math.max(0, Math.min(n - 1, i));
+    if (i !== idx) { idx = i; state.station = i; state.sub = 0; $('#display').innerHTML = displayHTML(i); dial.setAttribute('aria-valuenow', i); dial.setAttribute('aria-valuetext', stations()[i].time); if (navigator.vibrate) navigator.vibrate(8); }
+    if (snap) dial.style.transform = `rotate(${angleFor(i, n)}deg)`;
+  };
+  const angleAt = e => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90; };
+  dial.addEventListener('pointerdown', e => { drag = true; dial.setPointerCapture(e.pointerId); });
+  dial.addEventListener('pointermove', e => { if (!drag) return; let a = angleAt(e); if (a > 180) a -= 360; a = Math.max(-SPAN / 2, Math.min(SPAN / 2, a)); dial.style.transform = `rotate(${a}deg)`; setIdx(n > 1 ? Math.round((a + SPAN / 2) / (SPAN / (n - 1))) : 0, false); });
+  const end = () => { if (!drag) return; drag = false; setIdx(idx, true); };
+  dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
+  dial.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowDown'].includes(e.key)) { e.preventDefault(); setIdx(idx - 1, true); } if (['ArrowRight', 'ArrowUp'].includes(e.key)) { e.preventDefault(); setIdx(idx + 1, true); } });
+}
+
+// hold-to-record: real microphone when allowed, timed placeholder otherwise
+function bindRecorder() {
+  const b = $('#rec'); if (!b) return; let t0 = 0, timer = null, rec = null, stream = null, chunks = [], active = false;
+  const label = t => { $('#recText').textContent = t; };
+  const start = async e => {
+    e.preventDefault(); if (active) return; active = true; t0 = Date.now(); b.classList.add('on'); chunks = [];
+    timer = setInterval(() => label('Recording… 0:' + String(Math.floor((Date.now() - t0) / 1000)).padStart(2, '0') + ' · release to stop'), 200);
+    try { stream = await micStream(); if (!active) { stream.getTracks().forEach(t => t.stop()); return; } rec = new MediaRecorder(stream); rec.ondataavailable = ev => chunks.push(ev.data); rec.start(); } catch (err) { rec = null; }
+  };
+  const stop = () => {
+    if (!active) return; active = false; clearInterval(timer); b.classList.remove('on');
+    const s = Math.max(1, Math.round((Date.now() - t0) / 1000)); state.draft.voice = s;
+    if (rec && rec.state !== 'inactive') { rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); state.draft.voiceUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })); render(); }; rec.stop(); }
+    else label(`Voice note · 0:${String(s).padStart(2, '0')} ✓ (hold to redo)`);
+  };
+  b.addEventListener('pointerdown', start); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop);
+  b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(e); });
+  b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+}
+
+function showCaught(x, via) {
+  state.caught = { ...x, via }; state.sheet = 'caught';
+  const st = stations(), i = st.findIndex(s => s.list.some(m => m.song.toLowerCase() === x.song.toLowerCase()));
+  if (i >= 0) { state.station = i; state.sub = st[i].list.findIndex(m => m.song.toLowerCase() === x.song.toLowerCase()); }
+  render();
+}
+
+async function connect(app) {
+  try {
+    if (app === 'spotify') { if (real.spotify) return spotifyConnect(); }
+    if (app === 'apple') { if (real.apple) return await appleConnect(); }
+    if (app === 'photos') { if (real.google) { await googleAccess(); } }
+    state.apps[app] = true; save();
+    toast({ spotify: 'Spotify', apple: 'Apple Music', photos: 'Google Photos' }[app] + ' connected' + (real[app === 'photos' ? 'google' : app] ? '' : ' (demo)'));
+  } catch (e) { toast(e.message || 'Could not connect'); }
+  state.results = null; render();
+}
+
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act],[data-time],[data-airs],[data-pick],[data-photo],[data-unpick],[data-demo]'); if (!el) return;
+  const d = state.draft;
+  if (el.dataset.demo) { state.demoSong = el.dataset.demo; document.querySelectorAll('[data-demo]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
+  if (el.dataset.time) { d.time = el.dataset.time; render(); return; }
+  if (el.dataset.airs) { state.airs = el.dataset.airs; document.querySelectorAll('[data-airs]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
+  if (el.dataset.pick) { const x = (state.results || [])[+el.dataset.pick]; if (x) { d.song = x.song; d.artist = x.artist; d.art = x.art || ''; state.search = ''; render(); } return; }
+  if (el.dataset.photo) { const i = +el.dataset.photo; const has = d.photos.some(p => p.t === 'demo' && p.i === i); d.photos = has ? d.photos.filter(p => !(p.t === 'demo' && p.i === i)) : [...d.photos, demoPh(i)]; render(); return; }
+  if (el.dataset.unpick) { d.photos.splice(+el.dataset.unpick, 1); render(); return; }
+  const a = el.dataset.act;
+  if (a === 'backdrop' && e.target !== el) return;
+  if (a === 'backdrop' || a === 'close') { state.sheet = null; render(); }
+  if (a === 'catch') { state.sheet = 'catch'; render(); }
+  if (a === 'catch-music') { if (!musicConnected()) { state.sheet = 'connect-music'; render(); return; } try { const x = await music.nowPlaying(); if (!x) throw new Error(`Nothing playing on ${musicName()} right now`); showCaught(x, 'music'); } catch (err) { toast(err.message); } }
+  if (a === 'catch-public') { state.sheet = 'listening'; render(); try { showCaught(await recognisePublic(), 'public'); } catch (err) { state.sheet = 'catch'; render(); toast(err.message === 'no mic' ? 'Microphone not available' : err.message); } }
+  if (a === 'new-with-caught') { const c = state.caught; state.draft = { song: c.song, artist: c.artist, art: c.art || '', person: '', time: '', story: '', photos: [], voice: 0, voiceUrl: '' }; state.sheet = null; }
+  if (a === 'connect') connect(el.dataset.app);
+  if (a === 'disconnect') { state.apps[el.dataset.app] = false; if (el.dataset.app === 'spotify') delete tok.spotify; if (el.dataset.app === 'photos') delete tok.google; saveTok(); save(); state.results = null; render(); }
+  if (a === 'google-pick') { const popup = window.open('', '_blank'); if (!popup) { toast('Allow pop-ups to open Google Photos'); return; } el.disabled = true; try { const got = await googlePick(popup); d.photos = d.photos.concat(got); toast(got.length + ' added from Google Photos'); } catch (err) { try { popup.close(); } catch (x) {} toast(err.message); } render(); }
+  if (a === 'change-song') { d.song = ''; d.artist = ''; d.art = ''; state.results = null; render(); }
+  if (a === 'next-on-station') { state.sub++; $('#display').innerHTML = displayHTML(state.station); }
+  if (a === 'play-station') { const cur = stations()[state.station]; if (!cur) return; ambient(true); go('#memory-' + cur.list[state.sub % cur.list.length].id); }
+  if (a === 'window') { state.night = !state.night; render(); }
+  if (a === 'cup') { state.cup = !state.cup; ambient(state.cup); render(); }
+  if (a === 'music') { ambient(!audio); render(); }
+  if (a === 'shake') {
+    const m = find((location.hash.split('-')[1]) || ''); if (!m) return; const ps = m.photos.length ? m.photos : [demoPh(0)];
+    const g = $('#globe'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+    g._i = ((g._i || 0) + 1) % ps.length; const f = phFill(ps[g._i]), sc = $('#scene'); sc.setAttribute('style', f.style); sc.innerHTML = f.html;
+    $('#snow').innerHTML = Array.from({ length: 30 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.2}s"></i>`).join('');
+  }
+  if (a === 'send' || a === 'unsent') {
+    const m = find(el.dataset.id);
+    if (a === 'unsent') { m.status = 'unsent'; toast('Kept unsent. Only you can see it.'); }
+    else { m.airs = state.airs; m.status = state.airs === 'Now' ? 'sent' : 'scheduled'; toast(state.airs === 'Now' ? `Dedication sent to ${m.person}` : `Scheduled: airs ${state.airs}`); }
+    save(); go('#memory-' + m.id);
+  }
+  if (a === 'keeper-next') { state.keeperIdx++; render(); }
+  if (a === 'reset') { state.memories = SEED.map(m => ({ ...m })); state.station = null; save(); toast('Demo memories restored'); }
+});
+
+spotifyHandleRedirect().finally(render);
+}
+</script>
+</body>
+</html>
