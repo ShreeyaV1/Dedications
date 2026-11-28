@@ -155,6 +155,133 @@ textarea{min-height:110px;resize:vertical}
 .keeper .bigknob{width:190px;height:190px;border-radius:50%;background:var(--amber);border:8px solid #3A2559;font-size:24px;font-weight:700;color:var(--ink);cursor:pointer}
 code{background:#0D0B22;padding:2px 6px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--ink);padding:12px 18px;border-radius:12px;font-weight:700;display:none;z-index:9;max-width:90vw}
+/* ===================== UI POLISH LAYER ===================== */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#app.enter>*{animation:pagein .55s ease both}
+@keyframes pagein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn{box-shadow:0 6px 18px rgba(242,178,99,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(242,178,99,.3)}
+.btn.ghost{box-shadow:none}.btn.ghost:hover{background:rgba(242,178,99,.1)}
+.card{box-shadow:0 10px 30px rgba(0,0,0,.18)}
+/* café scene */
+.cafe{position:relative;overflow:hidden;background:
+  linear-gradient(180deg,transparent 0 66%,#7A4A30 66% 67.4%,#4A2C1C 67.4% 68.2%,transparent 68.2%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 140px),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px) 0 66% / 100% 34% no-repeat,
+  linear-gradient(#2B1D3F 0 66%,#3A2418 66%)}
+.cafe.day{background:
+  linear-gradient(180deg,transparent 0 66%,#8A5636 66% 67.4%,#5A3424 67.4% 68.2%,transparent 68.2%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 140px),
+  linear-gradient(#5B4A6E 0 66%,#4A2E1E 66%)}
+.lights{position:absolute;top:0;left:0;right:0;height:70px;pointer-events:none;z-index:0}
+.lights::before{content:'';position:absolute;left:-5%;right:-5%;top:-40px;height:80px;border-bottom:2px solid rgba(20,12,30,.9);border-radius:0 0 50% 50%}
+.lights i{position:absolute;width:12px;height:16px;border-radius:50% 50% 45% 45%;background:#FFD58A;box-shadow:0 0 14px 4px rgba(255,200,110,.55),0 0 40px 10px rgba(255,190,90,.18);animation:twinkle 3.2s ease-in-out infinite}
+.lights i::before{content:'';position:absolute;left:3px;top:-5px;width:6px;height:6px;background:#2A1E33;border-radius:2px}
+@keyframes twinkle{50%{opacity:.7;box-shadow:0 0 8px 2px rgba(255,200,110,.4)}}
+.lamp{position:absolute;top:0;width:4px;height:70px;background:#1A1225;pointer-events:none;z-index:0}
+.lamp b{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:76px;height:34px;background:linear-gradient(#C98A45,#8A5630);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+.lamp u{position:absolute;top:96px;left:50%;transform:translateX(-50%);width:340px;height:420px;background:radial-gradient(ellipse at 50% 0,rgba(255,206,130,.22),transparent 70%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.cafe.day .lamp u,.cafe.day .lights i{opacity:.35}
+.motes i{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,220,160,.7);box-shadow:0 0 6px rgba(255,220,160,.8);animation:mote 14s linear infinite;pointer-events:none}
+@keyframes mote{0%{transform:translate(0,0);opacity:0}10%{opacity:1}90%{opacity:.8}100%{transform:translate(40px,-260px);opacity:0}}
+.cafe>.col,.cafe>.center{position:relative;z-index:1}
+.window{box-shadow:0 0 0 4px #4A2C1C,0 18px 40px rgba(0,0,0,.45),inset 0 0 40px rgba(0,0,0,.35)}
+.window::after{content:'';position:absolute;left:-6%;right:-6%;bottom:-8px;height:16px;background:#7A4A30;border-radius:4px;box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.rain i{position:absolute;top:-20%;width:1.5px;height:22px;background:linear-gradient(transparent,rgba(200,215,255,.55));animation:rain 1.1s linear infinite}
+@keyframes rain{to{transform:translateY(160px)}}
+.cafe.day .rain{display:none}
+.plant{position:relative;height:84px;width:90px;align-self:flex-start;margin:0 0 -18px 14px;pointer-events:none}
+.plant .pot{position:absolute;bottom:0;left:22px;width:46px;height:34px;background:linear-gradient(#C46A4A,#8E4530);border-radius:4px 4px 12px 12px}
+.plant i{position:absolute;bottom:28px;left:40px;width:16px;height:46px;background:linear-gradient(#5E9B6A,#2F6B44);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform-origin:bottom center}
+.plant i:nth-child(2){transform:rotate(-38deg)}.plant i:nth-child(3){transform:rotate(36deg)}.plant i:nth-child(4){transform:rotate(-72deg);height:36px}.plant i:nth-child(5){transform:rotate(70deg);height:36px}
+.board{box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 50px rgba(0,0,0,.4);transition:transform .2s}
+.board:hover{transform:rotate(-1deg) translateY(-2px)}
+.case{box-shadow:0 14px 30px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.08);background:linear-gradient(rgba(245,238,223,.18),rgba(245,238,223,.06));transition:transform .2s}
+.case:hover{transform:translateY(-3px)}
+.cup:hover .mug{transform:rotate(-4deg)}.mug{transition:transform .2s}
+/* radio */
+.radio{background:repeating-linear-gradient(97deg,rgba(0,0,0,.07) 0 3px,transparent 3px 13px),linear-gradient(180deg,#94603D,#5A3424);box-shadow:0 26px 60px rgba(0,0,0,.6),inset 0 0 0 7px rgba(233,194,122,.22),inset 0 2px 0 rgba(255,255,255,.15)}
+.radio::before{content:'';position:absolute;left:18px;right:18px;bottom:-12px;height:14px;border-radius:0 0 12px 12px;background:#2E1A12}
+.display{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#FFF7E2,#F1DBAD);box-shadow:inset 0 0 22px rgba(242,178,99,.75),0 0 30px rgba(242,178,99,.35)}
+.display::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(90,52,36,.06) 2px 3px);pointer-events:none}
+.display .yr{text-shadow:0 0 12px rgba(176,70,30,.25)}
+.ring{position:absolute;left:50%;top:50%;width:236px;height:236px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,transparent 58%,rgba(0,0,0,.25) 59%,transparent 61%),repeating-conic-gradient(from -135deg,#E9C27A 0 1.2deg,transparent 1.2deg 9deg);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%);opacity:.8;pointer-events:none}
+.ticks{width:310px;height:310px}
+.ticks span{background:rgba(46,26,18,.65);padding:2px 6px;border-radius:999px}
+.dial{background:repeating-conic-gradient(rgba(46,26,18,.22) 0 3deg,transparent 3deg 6deg),radial-gradient(circle at 35% 30%,#FBE3AE,#C08A4A 55%,#7A4A22);box-shadow:0 10px 22px rgba(0,0,0,.5),inset 0 -8px 14px rgba(0,0,0,.3),inset 0 4px 8px rgba(255,255,255,.35)}
+.dial .grip{inset:30px;border:0;background:radial-gradient(circle at 40% 35%,#FFEFC8,#D9A35F 70%);box-shadow:inset 0 2px 6px rgba(255,255,255,.5),inset 0 -4px 10px rgba(0,0,0,.25)}
+.dial .notch{background:#F26B5B;box-shadow:0 0 10px #F26B5B;width:7px;height:30px;top:12px;margin-left:-3.5px;z-index:1}
+.catch{animation:halo 2.6s ease-in-out infinite}
+@keyframes halo{50%{box-shadow:0 0 30px rgba(242,107,91,.95)}}
+.grille{transition:filter .2s}.grille:hover{filter:brightness(1.2)}
+/* snow globe */
+.globe .dome{animation:sway 7s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(1.2deg)}}
+.dome{border-color:rgba(255,255,255,.45);box-shadow:inset -30px -30px 60px rgba(255,255,255,.12),inset 30px 30px 80px rgba(255,255,255,.2),0 0 90px rgba(242,178,99,.4),0 30px 60px rgba(0,0,0,.4)}
+.snow i.g{background:#FFD58A;box-shadow:0 0 6px #FFD58A;width:5px;height:5px}
+.base{box-shadow:0 18px 30px rgba(0,0,0,.45);background:repeating-linear-gradient(95deg,rgba(0,0,0,.08) 0 3px,transparent 3px 12px),linear-gradient(#8A5636,#2E1A12)}
+.plaque{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.4);font-family:'Fraunces',serif}
+/* on air + sealed */
+.onair{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:12px;border:3px solid #F26B5B;color:#FFD9D2;font-weight:700;letter-spacing:4px;font-size:18px;box-shadow:0 0 24px rgba(242,107,91,.7),inset 0 0 18px rgba(242,107,91,.45);text-shadow:0 0 10px #F26B5B;animation:flicker 4s infinite}
+.onair::before{content:'';width:12px;height:12px;border-radius:50%;background:#F26B5B;box-shadow:0 0 12px #F26B5B}
+@keyframes flicker{0%,19%,21%,60%,62%,100%{opacity:1}20%,61%{opacity:.55}}
+.sealed{position:relative;overflow:hidden}
+.sealed .tape{position:absolute;height:34px;width:120%;left:-10%;background:rgba(240,226,190,.85);box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.sealed .tape.t1{top:30%;transform:rotate(-6deg)}.sealed .tape.t2{top:58%;transform:rotate(4deg)}
+.sealed .tape::after{content:'SEALED';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8E4530;font-weight:700;letter-spacing:6px;font-size:13px}
+/* cassette */
+.tapewrap{position:relative;margin:18px auto 26px;width:min(380px,92vw);perspective:1200px}
+.tape3d{animation:tapeflip 1.3s cubic-bezier(.3,.7,.2,1) both;transform-style:preserve-3d}
+@keyframes tapeflip{0%{transform:rotateY(180deg) scale(.85);opacity:.3}60%{transform:rotateY(-12deg) scale(1.03);opacity:1}100%{transform:none}}
+.shell{position:relative;aspect-ratio:1.6;border-radius:18px;background:linear-gradient(160deg,#3A2E5E,#221A3E);border:2px solid #5A4C8E;box-shadow:0 26px 50px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.12);padding:7% 7% 0}
+.screw{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(#CFC6EA,#6A5C9E)}
+.s1{top:8px;left:8px}.s2{top:8px;right:8px}.s3{bottom:8px;left:8px}.s4{bottom:8px;right:8px}
+.tlabel{min-height:64%;box-sizing:border-box;background:repeating-linear-gradient(transparent 0 15px,rgba(176,70,30,.18) 15px 16px),#F7EEDA;border-radius:8px;padding:8px 12px 10px;color:#1A1433;position:relative}
+.tlabel::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:#F26B5B;border-radius:8px 8px 0 0;opacity:.85}
+.tlabel .hand{font-size:28px;margin-top:6px}
+.tsong{font-size:11px;font-weight:700;letter-spacing:2px;color:#8E4530;text-transform:uppercase}
+.twindow{position:absolute;left:19%;right:19%;top:47%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(10,8,25,.82);border-radius:30px;padding:7px 12px;border:2px solid #5A4C8E}
+.reel{width:44px;height:44px;border-radius:50%;background:repeating-conic-gradient(#F5EEDF 0 20deg,#2A2048 20deg 60deg);border:4px solid #F5EEDF;animation:spin 2.4s linear infinite}
+.ribbon{flex:1;height:14px;background:linear-gradient(#5A3424,#3A2418);border-radius:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tbottom{position:absolute;left:22%;right:22%;bottom:0;height:16%;background:#1A1433;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);border-radius:6px 6px 0 0}
+.sidelabels{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--muted)}
+.burst{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none;z-index:2}
+.burst i{position:absolute;width:7px;height:7px;border-radius:50%;background:#FFE3A1;box-shadow:0 0 10px #FFD58A;opacity:0;animation:burst 1.4s ease-out both}
+@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+.sides .side{animation:fadeup .7s ease both}.sides .side:nth-child(1){animation-delay:.9s}.sides .side:nth-child(2){animation-delay:1.25s}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.side p{font-size:17px}
+/* shelf */
+.shelf{border-bottom:16px solid #7A4A30;box-shadow:0 12px 0 rgba(0,0,0,.25);padding:0 14px;border-radius:0 0 4px 4px}
+.mini .d{transition:transform .2s,box-shadow .2s}.mini:hover .d{transform:translateY(-4px)}
+/* intro book */
+#intro{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 40%,#3A2559,#120F2B 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .9s ease}
+#intro .skip{position:absolute;top:18px;right:20px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700}
+.bookbtn{background:none;border:0;padding:0;cursor:pointer;perspective:1800px}
+.book{width:min(300px,64vw);aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
+.book .pages{position:absolute;inset:6px 8px 6px 4px;background:repeating-linear-gradient(90deg,#F5EEDF 0 3px,#E6D8BC 3px 4px);border-radius:3px 10px 10px 3px;box-shadow:inset 8px 0 16px rgba(0,0,0,.25)}
+.book .bookglow{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,rgba(255,214,140,.95),rgba(255,190,90,.2) 55%,transparent 75%);opacity:0;transition:opacity .8s .3s}
+.book .cover{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:repeating-linear-gradient(100deg,rgba(0,0,0,.06) 0 2px,transparent 2px 8px),linear-gradient(135deg,#7A2E3A,#3E1424);transform-origin:left center;transition:transform 1.25s cubic-bezier(.6,0,.2,1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:inset 0 0 0 10px #4A1A28,inset 0 0 0 12px #E9C27A,0 30px 60px rgba(0,0,0,.6);backface-visibility:hidden}
+.book .cover h1{font-size:clamp(34px,8vw,48px);font-weight:700;background:linear-gradient(#FFE7AE,#C98A45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.book .cover p{color:#E9C27A;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin:0}
+.book .cover .orn{width:60%;height:2px;background:linear-gradient(90deg,transparent,#E9C27A,transparent)}
+.book .ribbon2{position:absolute;bottom:-26px;right:34px;width:16px;height:52px;background:#F2B263;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+#intro.open .cover{transform:rotateY(-168deg)}
+#intro.open .bookglow{opacity:1}
+#intro.zoom .book{transform:scale(3.4)}
+#intro.zoom{opacity:0}
+#intro .hint{color:var(--muted);font-size:15px;animation:breathe 2s ease-in-out infinite}
+#intro.open .hint{opacity:0}
+@keyframes breathe{50%{opacity:.45}}
+.spark{position:absolute;left:50%;top:45%;width:0;height:0}
+.spark i,.spark em{position:absolute;opacity:0;font-style:normal}
+.spark i{width:6px;height:6px;border-radius:50%;background:#FFE6A8;box-shadow:0 0 10px #FFD58A}
+.spark em{color:#FFE6A8;font-size:20px;text-shadow:0 0 10px #FFD58A}
+#intro.open .spark i,#intro.open .spark em{animation:sparkout 1.8s ease-out both}
+@keyframes sparkout{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -395,6 +522,28 @@ async function loadInbox() {
 }
 const spotifyLink = (song, artist) => 'https://open.spotify.com/search/' + encodeURIComponent(song + ' ' + (artist || ''));
 
+// ---------- sound effects (dial clicks, static, chime) ----------
+const sfx = {
+  ctx: null,
+  get() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; } } return this.ctx; },
+  click() { const c = this.get(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1700, t); o.frequency.exponentialRampToValueAtTime(500, t + .03); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .06); this.static(.14, .025); },
+  static(dur = .3, vol = .035) { const c = this.get(); if (!c) return; const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = vol; s.buffer = b; s.connect(f); f.connect(g); g.connect(c.destination); s.start(); },
+  chime() { const c = this.get(); if (!c) return; [784, 988, 1175, 1568].forEach((fq, i) => { const t = c.currentTime + i * .09, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = fq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 1); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1.1); }); }
+};
+function intro() {
+  let seen = false; try { seen = sessionStorage.getItem('introSeen'); } catch (e) {}
+  if (seen || (location.hash && !['#home', '#'].includes(location.hash))) return;
+  const sp = Array.from({ length: 34 }, (_, i) => { const a = i / 34 * Math.PI * 2, r = 180 + (i * 47) % 160; return `<i style="--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r - 120)}px;animation-delay:${(.35 + (i % 6) * .05).toFixed(2)}s"></i>`; }).join('')
+    + ['♪', '♫', '♪', '♬', '♪', '♫'].map((t, i) => `<em style="--dx:${(i - 2.5) * 70}px;--dy:${-220 - (i % 3) * 60}px;animation-delay:${.45 + i * .07}s">${t}</em>`).join('');
+  const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Welcome to Dedications');
+  el.innerHTML = `<button class="skip">Skip intro</button><button class="bookbtn" aria-label="Open the book"><div class="book"><div class="pages"><div class="bookglow"></div></div><div class="cover"><p>a book of</p><div class="orn"></div><h1>Dedications</h1><div class="orn"></div><p>songs · people · time</p></div><div class="ribbon2"></div><div class="spark" aria-hidden="true">${sp}</div></div></button><div class="hint">Every song holds a person and a moment. Tap the book to open.</div>`;
+  document.body.appendChild(el);
+  const done = () => { try { sessionStorage.setItem('introSeen', '1'); } catch (e) {} el.remove(); };
+  el.querySelector('.bookbtn').addEventListener('click', () => { if (el.classList.contains('open')) return; el.classList.add('open'); sfx.chime(); setTimeout(() => el.classList.add('zoom'), 1500); setTimeout(done, 2400); });
+  el.querySelector('.skip').addEventListener('click', done);
+  setTimeout(() => { const b = el.querySelector('.bookbtn'); if (b) b.focus(); }, 60);
+}
+
 // ---------- background music placeholder (the real song plays in the user's music app) ----------
 let audio = null;
 function ambient(on) {
@@ -428,11 +577,14 @@ function displayHTML(i) {
 function viewHome() {
   const st = stations(); if (state.station === null || state.station >= st.length) state.station = Math.max(0, st.length - 1);
   const n = st.length;
-  const ticks = st.map((s, i) => { const a = (angleFor(i, n) - 90) * Math.PI / 180, r = 118; return `<span style="transform:translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r}px))">${s.sort}</span>`; }).join('');
+  const ticks = st.map((s, i) => { const a = (angleFor(i, n) - 90) * Math.PI / 180, r = 140; return `<span style="transform:translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r}px))">${s.sort}</span>`; }).join('');
   const stars = [[12, 20], [30, 60], [62, 18], [80, 70], [45, 35], [20, 80], [70, 45]].map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join('');
-  return `<div class="cafe ${state.night ? '' : 'day'}">
+  const bulbs = Array.from({ length: 14 }, (_, i) => `<i style="left:${3 + i * 7}%;top:${18 + Math.sin(i / 13 * Math.PI) * 26}px;animation-delay:${(i % 5) * .5}s"></i>`).join('');
+  const motes = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${55 + (i * 13) % 40}%;animation-delay:${i * .9}s"></i>`).join('');
+  const rain = Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 53) % 100}%;animation-delay:${(i * .13) % 1.1}s"></i>`).join('');
+  return `<div class="cafe ${state.night ? '' : 'day'}"><div class="lights" aria-hidden="true">${bulbs}</div><div class="lamp" style="left:16%" aria-hidden="true"><b></b><u></u></div><div class="lamp" style="left:84%" aria-hidden="true"><b></b><u></u></div><div class="motes" aria-hidden="true">${motes}</div>
     <div class="col">
-      <button class="window" data-act="window" aria-label="Café window: switch to ${state.night ? 'day' : 'night'}"><div class="stars" aria-hidden="true">${stars}</div><div class="moon"></div><span class="tag">${state.night ? 'Late night' : 'Afternoon'} · tap to change</span></button>
+      <button class="window" data-act="window" aria-label="Café window: switch to ${state.night ? 'day' : 'night'}"><div class="stars" aria-hidden="true">${stars}</div><div class="moon"></div><div class="rain" aria-hidden="true">${rain}</div><span class="tag">${state.night ? 'Late night' : 'Afternoon'} · tap to change</span></button>
       <button class="cup ${state.cup ? 'on' : ''}" data-act="cup" aria-pressed="${state.cup}" aria-label="Teacup: ${state.cup ? 'stop' : 'play'} café music"><div class="steam" aria-hidden="true"><i></i><i></i><i></i></div><div class="mug"></div><div class="saucer"></div><div class="small-label">${state.cup ? 'Café music on' : 'Tap the tea for café music'}</div></button>
     </div>
     <div class="center">
@@ -441,7 +593,7 @@ function viewHome() {
         <div class="antenna" aria-hidden="true"></div>
         <button class="catch ${state.sheet === 'listening' ? 'on' : ''}" data-act="catch">● Catch a song</button>
         <div class="display" id="display" aria-live="polite">${displayHTML(state.station)}</div>
-        <div class="dialwrap"><div class="ticks" aria-hidden="true">${ticks}</div>
+        <div class="dialwrap"><div class="ring" aria-hidden="true"></div><div class="ticks" aria-hidden="true">${ticks}</div>
           <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Tune back in time" aria-valuemin="0" aria-valuemax="${Math.max(0, n - 1)}" aria-valuenow="${state.station}" aria-valuetext="${esc(st[state.station]?.time || '')}" style="transform:rotate(${angleFor(state.station, n)}deg)"><div class="grip"></div><div class="notch"></div></div>
         </div>
         <div class="hint">Turn the dial to go back in time</div>
@@ -450,7 +602,7 @@ function viewHome() {
     </div>
     <div class="col">
       <a class="board" href="#new"><b>Today's special</b><span>a new dedication</span><small>song · person · time</small></a>
-      <a class="case" href="#shelf"><div class="pastries" aria-hidden="true"><i style="width:44px;height:28px;background:#E9A85C"></i><i style="width:32px;height:40px;background:#C46A4A"></i><i style="width:46px;height:22px;background:#F2D29B"></i><i style="width:30px;height:32px;background:#B9A6F2"></i></div><span class="tag">Memory shelf →</span></a>
+      <div class="plant" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span class="pot"></span></div><a class="case" href="#shelf"><div class="pastries" aria-hidden="true"><i style="width:44px;height:28px;background:#E9A85C"></i><i style="width:32px;height:40px;background:#C46A4A"></i><i style="width:46px;height:22px;background:#F2D29B"></i><i style="width:30px;height:32px;background:#B9A6F2"></i></div><span class="tag">Memory shelf →</span></a>
     </div>
   </div>`;
 }
@@ -579,10 +731,10 @@ function viewMemory(id) {
 function viewReceive(id) {
   const m = find(id); if (!m) return go('#home'), '';
   const me = m.person === 'Me';
-  return `<div class="glowpage" style="min-height:100vh"><div class="page narrow"><div class="eyebrow" style="color:var(--red)">● On air for you</div>
+  return `<div class="glowpage" style="min-height:100vh"><div class="page narrow"><div class="onair" role="img" aria-label="On air">ON AIR</div><div class="eyebrow" style="margin-top:18px">A dedication for you</div>
   <h1 style="font-size:clamp(34px,5vw,52px);margin:10px 0 20px">This one's going out to ${esc(me ? 'you, from you' : m.person + ', from Ananya')}.</h1>
   <div class="card"><strong>${esc(m.song)} · ${esc(m.artist)}</strong><div class="muted">${esc(m.time)}</div></div>
-  <div class="sealed"><div class="eyebrow" style="color:#CFC6EA">Side A · ${me ? 'Me, then' : 'Ananya'} (sealed)</div><div class="bar" style="width:92%"></div><div class="bar" style="width:74%"></div><div class="bar" style="width:50%"></div>Sealed until you add your side.</div>
+  <div class="sealed"><span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span><div class="eyebrow" style="color:#CFC6EA">Side A · ${me ? 'Me, then' : 'Ananya'} (sealed)</div><div class="bar" style="width:92%"></div><div class="bar" style="width:74%"></div><div class="bar" style="width:50%"></div>Sealed until you add your side.</div>
   <form id="sideForm"><label for="f-side" style="font-family:Fraunces,serif;font-size:24px;font-weight:500">What do you remember?</label><textarea id="f-side" required></textarea>
   <button class="btn block" style="margin-top:14px" type="submit">Add my side and flip the tape</button></form>
   <p class="muted" style="margin-top:14px"><a href="#memory-${id}">← Exit preview</a></p></div></div>`;
@@ -592,7 +744,7 @@ function viewReveal(id) {
   const m = find(id); if (!m) return go('#home'), '';
   const me = m.person === 'Me', a = me ? 'Me, then' : 'Ananya', b = me ? 'Me, now' : m.person;
   return header('') + `<div class="page narrow"><a href="#memory-${id}" style="text-decoration:none">← Memory</a><p class="eyebrow" style="text-align:center;margin-top:10px">Both sides are in</p><h1 style="text-align:center;font-size:40px">${esc(m.song)} · ${esc(m.time)}</h1>
-  <div class="cassette" role="img" aria-label="Cassette labelled ${esc(a)} and ${esc(b)}"><div class="label"><div class="hand">${esc(a)} + ${esc(b)}</div><div class="reels"><span></span><span></span></div></div><div class="muted" style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:8px"><span>SIDE A</span><span>${esc(m.song.toUpperCase())}</span><span>SIDE B</span></div></div>
+  ${cassetteHTML(a, b, m.song)}
   <div class="sides"><div class="side"><div class="eyebrow">Side A · ${esc(a)}</div><p>${esc(m.story)}</p></div><div class="side b"><div class="eyebrow">Side B · ${esc(b)}</div><p>${esc(m.sideB)}</p></div></div>
   <p class="muted">Saved to ${me ? 'your station' : 'both of your stations'}.</p><a class="btn" href="#home">Back to the café</a></div>`;
 }
@@ -605,16 +757,16 @@ function viewDed(id) {
   if (d.airsAt && d.airsAt > Date.now() && !d.sideB) return header('') + `<div class="glowpage"><div class="page narrow"><p class="eyebrow">Scheduled</p><h1 style="font-size:40px;margin:8px 0">A dedication for ${esc(to)} is on its way</h1><p class="muted">It airs on ${new Date(d.airsAt).toLocaleDateString(undefined, { dateStyle: 'long' })}. Come back then.</p></div></div>`;
   const art = safeUrl(d.art) ? `<img class="art" src="${safeUrl(d.art)}" alt="" style="width:64px;height:64px">` : '<span class="art" style="width:64px;height:64px">♪</span>';
   const song = `<div class="card" style="display:flex;gap:14px;align-items:center">${art}<div style="flex:1"><strong>${esc(d.song)}</strong><div class="muted">${esc(d.artist)} · ${esc(d.time)}</div></div><a class="btn sm" href="${spotifyLink(d.song, d.artist)}" target="_blank" rel="noopener">▶ Play</a></div>`;
-  if (!d.sideB) return header('') + `<div class="glowpage"><div class="page narrow"><div class="eyebrow" style="color:var(--red)">● On air for you</div>
+  if (!d.sideB) return header('') + `<div class="glowpage"><div class="page narrow"><div class="onair" role="img" aria-label="On air">ON AIR</div><div class="eyebrow" style="margin-top:18px">A dedication for you</div>
     <h1 style="font-size:clamp(34px,5vw,52px);margin:10px 0 20px">This one's going out to ${esc(to)}, from ${esc(from)}.</h1>${song}
-    <div class="sealed"><div class="eyebrow" style="color:#CFC6EA">Side A · ${esc(d.toSelf ? 'Me, then' : d.fromName)} (sealed)</div><div class="bar" style="width:92%"></div><div class="bar" style="width:74%"></div><div class="bar" style="width:50%"></div>Sealed until you add your side.</div>
+    <div class="sealed"><span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span><div class="eyebrow" style="color:#CFC6EA">Side A · ${esc(d.toSelf ? 'Me, then' : d.fromName)} (sealed)</div><div class="bar" style="width:92%"></div><div class="bar" style="width:74%"></div><div class="bar" style="width:50%"></div>Sealed until you add your side.</div>
     <form id="dedForm"><label for="f-name">Your name</label><input id="f-name" type="text" required value="${esc(state.user ? firstName() : (d.toSelf ? '' : d.toName))}">
     <label for="f-side2" style="font-family:Fraunces,serif;font-size:24px;font-weight:500">What do you remember?</label><textarea id="f-side2" required></textarea>
     <button class="btn block" style="margin-top:14px" type="submit">Add my side and flip the tape</button></form>
     <p class="muted" style="margin-top:12px">No account needed. Your side is shared only with ${esc(d.toSelf ? 'you' : d.fromName)}.</p></div></div>`;
   const a = d.toSelf ? 'Me, then' : d.fromName, b = d.toSelf ? 'Me, now' : (d.sideBName || d.toName);
   return header('') + `<div class="page narrow"><p class="eyebrow" style="text-align:center">Both sides are in</p><h1 style="text-align:center;font-size:40px">${esc(d.song)} · ${esc(d.time)}</h1>
-  <div class="cassette" role="img" aria-label="Cassette labelled ${esc(a)} and ${esc(b)}"><div class="label"><div class="hand">${esc(a)} + ${esc(b)}</div><div class="reels"><span></span><span></span></div></div><div class="muted" style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:8px"><span>SIDE A</span><span>${esc(String(d.song).toUpperCase())}</span><span>SIDE B</span></div></div>
+  ${cassetteHTML(a, b, d.song)}
   <div class="sides"><div class="side"><div class="eyebrow">Side A · ${esc(a)}</div><p>${esc(d.storyA)}</p></div><div class="side b"><div class="eyebrow">Side B · ${esc(b)}</div><p>${esc(d.sideB)}</p></div></div>
   <p class="muted">${esc(d.toSelf ? 'Saved to your station.' : 'Saved for both of you.')}</p><div class="row"><a class="btn" href="#new">Make a dedication of your own</a><a class="btn ghost" href="${spotifyLink(d.song, d.artist)}" target="_blank" rel="noopener">▶ Play on Spotify</a></div></div>`;
 }
@@ -628,6 +780,11 @@ function viewInbox() {
     <h2 style="font-size:26px;margin:22px 0 12px">For you</h2>${i.got.length ? i.got.map(d => item(d, false)).join('') : '<p class="muted">No dedications yet.</p>'}
     <h2 style="font-size:26px;margin:28px 0 12px">You sent</h2>${i.sent.length ? i.sent.map(d => item(d, true)).join('') : '<p class="muted">Nothing sent yet.</p>'}
     <button class="btn ghost" data-act="refresh-inbox" style="margin-top:12px">Refresh</button></div>`;
+}
+
+function cassetteHTML(a, b, song) {
+  const sparks = Array.from({ length: 22 }, (_, i) => { const ang = i / 22 * Math.PI * 2, r = 150 + (i * 37) % 80; return `<i style="--x:${Math.round(Math.cos(ang) * r)}px;--y:${Math.round(Math.sin(ang) * r * .7)}px;animation-delay:${(.7 + (i % 5) * .06).toFixed(2)}s"></i>`; }).join('');
+  return `<div class="tapewrap"><div class="burst" aria-hidden="true">${sparks}</div><div class="tape3d" role="img" aria-label="Cassette tape labelled ${esc(a)} and ${esc(b)}, ${esc(song)}"><div class="shell"><span class="screw s1"></span><span class="screw s2"></span><span class="screw s3"></span><span class="screw s4"></span><div class="tlabel"><div class="tsong">${esc(song)}</div><div class="hand">${esc(a)} + ${esc(b)}</div></div><div class="twindow"><span class="reel"></span><span class="ribbon"></span><span class="reel"></span></div><div class="tbottom"></div></div></div><div class="sidelabels"><span>SIDE A · ${esc(a)}</span><span>SIDE B · ${esc(b)}</span></div></div>`;
 }
 
 function viewShelf() {
@@ -683,7 +840,7 @@ function render() {
   $('#app').innerHTML = v() + (routes.includes(route) ? sheetHTML() : '');
   bind(route, arg);
 }
-window.addEventListener('hashchange', () => { state.sheet = null; render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { state.sheet = null; render(); window.scrollTo(0, 0); const ap = $('#app'); ap.classList.remove('enter'); void ap.offsetWidth; ap.classList.add('enter'); });
 
 function bind(route, arg) {
   if (route === 'home' || !route) bindDial();
@@ -707,7 +864,7 @@ function bind(route, arg) {
   if (route === 'send') { const em = $('#f-email'); if (em) em.addEventListener('input', e => { state.toEmail = e.target.value; }); }
   if (route === 'd') { const f = $('#dedForm'); if (f) f.addEventListener('submit', async e => {
     e.preventDefault(); const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
-    try { await replyDed(arg, $('#f-side2').value.trim(), $('#f-name').value.trim()); render(); window.scrollTo(0, 0); } catch (err) { btn.disabled = false; toast(err.message || 'Could not save your side'); }
+    try { await replyDed(arg, $('#f-side2').value.trim(), $('#f-name').value.trim()); sfx.chime(); render(); window.scrollTo(0, 0); } catch (err) { btn.disabled = false; toast(err.message || 'Could not save your side'); }
   }); }
   if (route === 'receive') $('#sideForm').addEventListener('submit', e => { e.preventDefault(); const m = find(arg); m.sideB = $('#f-side').value.trim(); m.status = 'revealed'; save(); go('#reveal-' + arg); });
 }
@@ -718,7 +875,7 @@ function bindDial() {
   const n = stations().length; let drag = false, idx = state.station;
   const setIdx = (i, snap) => {
     i = Math.max(0, Math.min(n - 1, i));
-    if (i !== idx) { idx = i; state.station = i; state.sub = 0; $('#display').innerHTML = displayHTML(i); dial.setAttribute('aria-valuenow', i); dial.setAttribute('aria-valuetext', stations()[i].time); if (navigator.vibrate) navigator.vibrate(8); }
+    if (i !== idx) { sfx.click(); idx = i; state.station = i; state.sub = 0; $('#display').innerHTML = displayHTML(i); dial.setAttribute('aria-valuenow', i); dial.setAttribute('aria-valuetext', stations()[i].time); if (navigator.vibrate) navigator.vibrate(8); }
     if (snap) dial.style.transform = `rotate(${angleFor(i, n)}deg)`;
   };
   const angleAt = e => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90; };
@@ -796,7 +953,7 @@ document.addEventListener('click', async e => {
     const m = find((location.hash.split('-')[1]) || ''); if (!m) return; const ps = m.photos.length ? m.photos : [demoPh(0)];
     const g = $('#globe'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
     g._i = ((g._i || 0) + 1) % ps.length; const f = phFill(ps[g._i]), sc = $('#scene'); sc.setAttribute('style', f.style); sc.innerHTML = f.html;
-    $('#snow').innerHTML = Array.from({ length: 30 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.2}s"></i>`).join('');
+    $('#snow').innerHTML = Array.from({ length: 40 }, (_, k) => `<i class="${k % 3 ? '' : 'g'}" style="left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.2}s;animation-duration:${2.4 + Math.random() * 1.6}s"></i>`).join(''); sfx.static(.35, .02);
   }
   if (a === 'unsent') { const m = find(el.dataset.id); m.status = 'unsent'; save(); toast('Kept unsent. Only you can see it.'); go('#memory-' + m.id); }
   if (a === 'send') {
@@ -823,7 +980,7 @@ document.addEventListener('click', async e => {
 });
 
 if (real.cloud) cloud().catch(e => toast('Accounts unavailable: ' + e.message));
-spotifyHandleRedirect().finally(render);
+spotifyHandleRedirect().finally(() => { render(); intro(); });
 }
 </script>
 </body>
