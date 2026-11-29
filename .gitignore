@@ -1,0 +1,9 @@
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local builds and zips
+*.zip
+node_modules/
