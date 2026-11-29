@@ -679,8 +679,8 @@ const $ = s => document.querySelector(s);
 const find = id => state.memories.find(m => m.id === id);
 const whoName = p => p === 'Me' ? 'Me, then' : p;
 const go = h => { location.hash = h; };
-const musicConnected = () => state.apps.spotify || state.apps.apple || state.lib;
-const musicName = () => state.apps.spotify ? 'Spotify' : state.apps.apple ? 'Apple Music' : state.lib ? 'song library' : 'Spotify';
+const musicConnected = () => state.apps.spotify || state.apps.apple;
+const musicName = () => state.apps.spotify ? 'Spotify' : state.apps.apple ? 'Apple Music' : 'Spotify';
 const safeUrl = u => /^(https:|blob:)/.test(u || '') ? u : '';
 const BRAND = '<span class="wm">Dedications<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>';
 function phFill(p) {
@@ -803,9 +803,7 @@ async function signIn() {
   try { const c = await cloud(); await c.auth.signInWithPopup(new window.firebase.auth.GoogleAuthProvider()); } catch (e) { toast(e.message || 'Sign-in failed'); }
 }
 async function signOut() { if (real.cloud && fb) await fb.auth.signOut(); state.user = null; render(); }
-const firstName = () => (read('dedications-name', '') || (state.user && !String(state.user.displayName).includes('(demo)') ? state.user.displayName : '') || 'A friend').split(' ')[0];
-/* LINKBACKEND */ const pack = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unpack = s => { try { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; } };
+const firstName = () => (state.user?.displayName || 'Ananya').split(' ')[0];
 const linkFor = id => REDIRECT + '#d-' + id;
 function airsAtFor(label) { const d = new Date(); if (label === 'In 6 months') { d.setMonth(d.getMonth() + 6); return d.getTime(); } if (label === 'In 1 year') { d.setFullYear(d.getFullYear() + 1); return d.getTime(); } return null; }
 async function cloudSend(m, toEmail) {
@@ -819,16 +817,12 @@ async function cloudSend(m, toEmail) {
   return doc.id;
 }
 async function loadDed(id) {
-  if (id[0] === 'L') { const d = unpack(id.slice(1)); state.ded[id] = d || { missing: true };
-    if (d && d.sideB) { const m = state.memories.find(x => x.song === d.song && x.story === d.storyA); if (m && m.status !== 'revealed') { m.sideB = d.sideB; m.status = 'revealed'; save(); } }
-    setTimeout(render, 0); return; }
   if (!real.cloud) { const m = state.memories.find(x => x.cloudId === id); state.ded[id] = m ? { song: m.song, artist: m.artist, art: m.art, time: m.time, storyA: m.story, sideB: m.sideB, sideBName: m.sideB ? m.person : '', fromName: 'Ananya', toName: m.person, toSelf: m.person === 'Me', airsAt: airsAtFor(m.airs) } : { missing: true }; setTimeout(render, 0); return; }
   try { const c = await cloud(); const snap = await c.db.collection('dedications').doc(id).get(); state.ded[id] = snap.exists ? snap.data() : { missing: true }; }
   catch (e) { state.ded[id] = { missing: true, error: e.message }; }
   render();
 }
 async function replyDed(id, text, name) {
-  if (id[0] === 'L') { state.ded[id] = { ...state.ded[id], sideB: text, sideBName: name }; state.backLink = REDIRECT + '#d-L' + pack(state.ded[id]); const lm = state.memories.find(x => x.song === state.ded[id].song && x.story === state.ded[id].storyA); if (lm) { lm.sideB = text; lm.status = 'revealed'; save(); } return; }
   if (!real.cloud) { const m = state.memories.find(x => x.cloudId === id); if (m) { m.sideB = text; m.status = 'revealed'; save(); } state.ded[id] = { ...state.ded[id], sideB: text, sideBName: name }; return; }
   const c = await cloud(); await c.db.collection('dedications').doc(id).update({ sideB: text, sideBName: name, status: 'revealed', repliedAt: c.ts() });
   state.ded[id] = { ...state.ded[id], sideB: text, sideBName: name };
@@ -1100,7 +1094,7 @@ function viewNew() {
     </div></div>${sheetHTML()}`;
   const d = state.draft || (state.draft = { song: '', artist: '', art: '', person: '', time: '', story: '', photos: [], voice: 0, voiceUrl: '' });
   let songPart;
-  if (!musicConnected()) songPart = `<div class="card"><p style="margin:0 0 12px">Connect your music app to pick the song.</p>${appRows(['spotify', 'apple'])}<button type="button" class="btn ghost block" data-act="use-lib" style="margin-top:12px">Or skip and pick from the song library</button></div>`;
+  if (!musicConnected()) songPart = `<div class="card"><p style="margin:0 0 12px">Connect your music app to pick the song.</p>${appRows(['spotify', 'apple'])}</div>`;
   else if (d.song) songPart = `<div class="picked">${safeUrl(d.art) ? `<img class="art" src="${safeUrl(d.art)}" alt="">` : '<span class="art">♪</span>'}<div><strong>${esc(d.song)}</strong><div class="muted">${esc(d.artist)}</div></div><button type="button" class="btn ghost sm" data-act="change-song" style="margin-left:auto">Change</button></div>`;
   else {
     if (!state.results && !state.busy) loadSongs('');
@@ -1163,7 +1157,6 @@ function viewSend(id) {
   <p style="font-weight:600;margin:20px 0 10px">When should it air?</p><div class="chips">${opts.map(o => `<button type="button" class="chip" data-airs="${esc(o)}" aria-pressed="${state.airs === o}">${esc(o)}</button>`).join('')}</div>
   ${me ? '' : `<label for="f-email">${esc(m.person)}'s email</label><input id="f-email" type="text" inputmode="email" autocomplete="email" value="${esc(state.toEmail)}" placeholder="nate@example.com"><p class="muted" style="margin:6px 0 0">It lands in their Dedications inbox when they sign in with this email. You'll also get a private link to text them.</p>`}
   ${state.user ? '' : `<div class="card" style="margin-top:16px"><p style="margin:0 0 10px">Sign in so their reply comes back to you.</p><button class="btn" data-act="signin">Sign in with Google</button></div>`}
-  <label for="f-from">Your name</label><input id="f-from" type="text" value="${esc(read('dedications-name', ''))}" placeholder="How they know you">
   <p class="muted" style="margin-top:16px">${me ? 'Blind Sides with yourself: when it airs, you write what you remember before you see what you wrote today.' : `Blind Sides: ${esc(m.person)} can't read your memory until they add their side.`}</p>
   <div class="row" style="margin-top:12px"><button class="btn" data-act="send" data-id="${id}">Send dedication</button><button class="btn ghost" data-act="unsent" data-id="${id}">Keep it unsent</button></div></div>`;
 }
@@ -1267,7 +1260,7 @@ function viewDed(id) {
   return header('') + `<div class="page narrow"><p class="eyebrow" style="text-align:center">Both sides are in</p><h1 style="text-align:center;font-size:44px">${esc(d.song)} · ${esc(d.time)}</h1>
   ${cassetteHTML(a, b, d.song)}
   <div class="sides"><div class="side"><div class="eyebrow">Side A · ${esc(a)}</div><p>${esc(d.storyA)}</p></div><div class="side b"><div class="eyebrow">Side B · ${esc(b)}</div><p>${esc(d.sideB)}</p></div></div>
-  ${id[0] === 'L' && state.backLink && !d.toSelf ? `<div class="card" style="margin:14px 0"><strong>Send the tape back to ${esc(d.fromName)}</strong><p class="muted" style="margin:6px 0 10px">They see both sides when they open this link.</p><input id="backlink" type="text" readonly value="${esc(state.backLink)}"><div class="row" style="margin-top:10px"><button class="btn" data-act="copy-back">Copy link</button>${navigator.share ? `<button class="btn ghost" data-act="share-back">Share…</button>` : ''}</div></div>` : ''}<p class="muted">${esc(d.toSelf ? 'Saved to your station.' : 'Saved for both of you.')}</p><div class="row"><a class="btn" href="#new">Make a dedication of your own</a><a class="btn ghost" href="${spotifyLink(d.song, d.artist)}" target="_blank" rel="noopener">▶ Play on Spotify</a></div></div>`;
+  <p class="muted">${esc(d.toSelf ? 'Saved to your station.' : 'Saved for both of you.')}</p><div class="row"><a class="btn" href="#new">Make a dedication of your own</a><a class="btn ghost" href="${spotifyLink(d.song, d.artist)}" target="_blank" rel="noopener">▶ Play on Spotify</a></div></div>`;
 }
 
 function viewInbox() {
@@ -1502,9 +1495,6 @@ document.addEventListener('click', async e => {
   if (el.dataset.photo) { const i = +el.dataset.photo; const has = d.photos.some(p => p.t === 'demo' && p.i === i); d.photos = has ? d.photos.filter(p => !(p.t === 'demo' && p.i === i)) : [...d.photos, demoPh(i)]; render(); return; }
   if (el.dataset.unpick) { d.photos.splice(+el.dataset.unpick, 1); render(); return; }
   const a = el.dataset.act;
-  if (a === 'use-lib') { state.lib = true; state.results = null; render(); return; }
-  if (a === 'copy-back') { try { await navigator.clipboard.writeText(state.backLink); toast('Link copied'); } catch (err) { $('#backlink').select(); toast('Press Cmd+C to copy'); } return; }
-  if (a === 'share-back') { try { await navigator.share({ title: 'My side of the tape', url: state.backLink }); } catch (err) {} return; }
   if (a === 'inbox') { go('#inbox'); return; }
   if (a === 'del-mem') { if (!state.delArm) { state.delArm = true; el.textContent = 'Tap again to remove it'; setTimeout(() => { state.delArm = false; if (document.body.contains(el)) el.textContent = 'Remove this memory'; }, 3000); return; } const id = state.editing; state.memories = state.memories.filter(x => x.id !== id); state.editing = null; state.draft = null; state.delArm = false; state.station = null; save(); toast('Memory removed'); go('#shelf'); return; }
   if (a === 'shelf-f') { state.shelfFilter = el.dataset.f; document.querySelectorAll('.lib-filter [data-f]').forEach(b => b.setAttribute('aria-pressed', b === el)); document.querySelectorAll('.lbook[data-book]').forEach(b => b.classList.toggle('dimmed', (el.dataset.f === 'sent' && b.classList.contains('in')) || (el.dataset.f === 'got' && !b.classList.contains('in')))); return; }
@@ -1543,11 +1533,10 @@ document.addEventListener('click', async e => {
   if (a === 'send') {
     const m = find(el.dataset.id), me = m.person === 'Me', email = (state.toEmail || '').trim();
     if (!me && email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('That email looks off'); return; }
-    if (!state.user && real.cloud) { toast('Sign in first so their reply comes back to you'); signIn(); return; }
-    const fn = $('#f-from'); if (fn && fn.value.trim()) write('dedications-name', fn.value.trim());
+    if (!state.user) { toast('Sign in first so their reply comes back to you'); signIn(); return; }
     el.disabled = true; m.airs = state.airs;
     try {
-      m.cloudId = real.cloud ? await cloudSend(m, email) : 'L' + pack({ song: m.song, artist: m.artist || '', time: m.time, storyA: m.story, fromName: firstName(), toName: me ? firstName() : m.person, toSelf: me, airsAt: airsAtFor(m.airs), sideB: '' });
+      m.cloudId = real.cloud ? await cloudSend(m, email) : 'demo' + m.id;
       m.status = state.airs === 'Now' || !me ? 'sent' : 'scheduled';
       m.toEmail = email; save();
       state.share = { id: m.cloudId, to: me ? 'your future self' : m.person, email: me ? '' : email, song: m.song, scheduled: !!airsAtFor(m.airs) };
