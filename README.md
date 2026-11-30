@@ -4,7 +4,6 @@
 
 Every song is tied to a person and a moment. Dedications turns those songs into a place you can walk through: a warm café where you tune an old radio back to a year, watch that year's memories roll past on a film reel, and open one to hear the song, see the photos and read the letter that goes with it.
 
-**Live demo:** https://claude.ai/artifact/1R9aqsAJ7DDC3C3NyabHCX
 
 ---
 
